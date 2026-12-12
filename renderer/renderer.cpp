@@ -1,0 +1,241 @@
+// Malee Coco showcase - multi-threaded SDF raymarcher (C++17, std::thread)
+// Renders transparent RGBA layers: back (z<0), front (z>0) and a backdrop drop-shadow layer.
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+#include <vector>
+#include <thread>
+#include <atomic>
+#include <random>
+#include <string>
+#include <algorithm>
+
+struct V{double x,y,z; V(double a=0,double b=0,double c=0):x(a),y(b),z(c){}};
+static inline V operator+(V a,V b){return V(a.x+b.x,a.y+b.y,a.z+b.z);} 
+static inline V operator-(V a,V b){return V(a.x-b.x,a.y-b.y,a.z-b.z);} 
+static inline V operator*(V a,double s){return V(a.x*s,a.y*s,a.z*s);} 
+static inline V operator*(V a,V b){return V(a.x*b.x,a.y*b.y,a.z*b.z);} 
+static inline double dot(V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;}
+static inline V cross(V a,V b){return V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);} 
+static inline double len(V a){return std::sqrt(dot(a,a));}
+static inline V nrm(V a){double l=len(a);return l>0?a*(1.0/l):a;}
+static inline double clamp01(double x){return x<0?0:(x>1?1:x);} 
+static inline double mixd(double a,double b,double t){return a+(b-a)*t;}
+static inline V mixv(V a,V b,double t){return a+(b-a)*t;}
+static inline double smin(double a,double b,double k){double h=clamp01(0.5+0.5*(b-a)/k);return mixd(b,a,h)-k*h*(1-h);} 
+static inline V refl(V d,V n){return d-n*(2*dot(d,n));}
+static inline V srgb(double r,double g,double b){return V(std::pow(r,2.2),std::pow(g,2.2),std::pow(b,2.2));}
+
+// value noise
+static inline double hash3(int x,int y,int z){uint32_t h=x*374761393u+y*668265263u+z*2147483647u; h=(h^(h>>13))*1274126177u; h^=h>>16; return (h&0xffffff)/double(0xffffff);} 
+static double vnoise(V p){int ix=(int)std::floor(p.x),iy=(int)std::floor(p.y),iz=(int)std::floor(p.z);double fx=p.x-ix,fy=p.y-iy,fz=p.z-iz;
+ fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);fz=fz*fz*(3-2*fz);
+ double a=mixd(hash3(ix,iy,iz),hash3(ix+1,iy,iz),fx),b=mixd(hash3(ix,iy+1,iz),hash3(ix+1,iy+1,iz),fx);
+ double c=mixd(hash3(ix,iy,iz+1),hash3(ix+1,iy,iz+1),fx),d=mixd(hash3(ix,iy+1,iz+1),hash3(ix+1,iy+1,iz+1),fx);
+ return mixd(mixd(a,b,fy),mixd(c,d,fy),fz);} 
+static double fbm(V p){double s=0,a=0.5;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*2.03;a*=0.5;}return s;}
+
+enum Kind{SPHERE,CAPSULE,COCO,RBOX,LEAF,PACK,POOL};
+enum Mat{M_WATER,M_COCO,M_MEAT,M_ICE,M_LEAF,M_PACK};
+struct M3{V r0,r1,r2;}; // rows
+static M3 rotEuler(double ax,double ay,double az){double cx=cos(ax),sx=sin(ax),cy=cos(ay),sy=sin(ay),cz=cos(az),sz=sin(az);
+ // R = Rz*Ry*Rx ; we store inverse (transpose) rows for world->local
+ V c0(cz*cy, sz*cy, -sy);
+ V c1(cz*sy*sx - sz*cx, sz*sy*sx + cz*cx, cy*sx);
+ V c2(cz*sy*cx + sz*sx, sz*sy*cx - cz*sx, cy*cx);
+ return M3{c0,c1,c2};}
+static inline V toLocal(const M3&m,V p){return V(dot(m.r0,p),dot(m.r1,p),dot(m.r2,p));}
+static inline V toWorld(const M3&m,V p){return m.r0*p.x+m.r1*p.y+m.r2*p.z;}
+
+struct Obj{Kind k;Mat m;V c;V b;double r;double r2;M3 R;double bound;int layer; // layer: 0 back,1 front
+ double seed;};
+std::vector<Obj> objs;
+
+static double sdObj(const Obj&o,V p){
+ switch(o.k){
+ case SPHERE: return len(p-o.c)-o.r;
+ case CAPSULE:{V pa=p-o.c,ba=o.b-o.c;double h=clamp01(dot(pa,ba)/dot(ba,ba));double rr=mixd(o.r,o.r2,h);return len(pa-ba*h)-rr;}
+ case COCO:{V q=toLocal(o.R,p-o.c);double R=o.r;double l=len(q);
+   double ang=std::atan2(q.z,q.x);
+   double jag=0.045*R*(std::fabs(std::sin(ang*7.0+o.seed))+0.6*std::fabs(std::sin(ang*13.0+2*o.seed))-0.8);
+   double cut=q.y-(0.06*R+jag);
+   double shell=std::max(l-R,-(l-R*0.80));
+   return std::max(shell,cut)*0.9;}
+ case RBOX:{V q=toLocal(o.R,p-o.c);V d(std::fabs(q.x)-o.b.x,std::fabs(q.y)-o.b.y,std::fabs(q.z)-o.b.z);
+   V mx(std::max(d.x,0.0),std::max(d.y,0.0),std::max(d.z,0.0));return len(mx)+std::min(std::max(d.x,std::max(d.y,d.z)),0.0)-o.r;}
+ case LEAF:{V q=toLocal(o.R,p-o.c);double L=o.b.x,W=o.b.y,bend=o.b.z;double x=q.x;
+   double y=q.y-bend*x*x/L; double xc=std::min(std::max(x,0.0),L);
+   double w=W*std::pow(std::sin(M_PI*xc/L),0.7)+0.002; 
+   double dz=std::fabs(q.z)-w; double dx=std::max(-x,x-L); double dy=std::fabs(y + 0.25*W*(q.z/(W+1e-6))*(q.z/(W+1e-6))*0.3)-0.012;
+   double e=std::max(std::max(dz,dx),0.0);
+   return (std::sqrt(e*e+std::max(dy,0.0)*std::max(dy,0.0))+std::min(std::max(std::max(dz,dx),dy),0.0))*0.6;}
+ case POOL:{V q=toLocal(o.R,p-o.c);double l=len(q);double w=0.0;return std::max(l-o.r*0.81,q.y-(-0.08*o.r)+w);}
+ case PACK:{V q=p-o.c;V d(std::fabs(q.x)-o.b.x,std::fabs(q.y)-o.b.y,std::fabs(q.z)-o.b.z);V mx(std::max(d.x,0.0),std::max(d.y,0.0),std::max(d.z,0.0));return len(mx)+std::min(std::max(d.x,std::max(d.y,d.z)),0.0)-o.r;}
+ }
+ return 1e9;}
+
+struct Hit{double d;int id;};
+static Hit mapList(V p,const std::vector<int>&L){double dw=1e9;int wid=-1;Hit h{1e9,-1};
+ for(int i:L){const Obj&o=objs[i];double d=sdObj(o,p);
+  if(o.m==M_WATER && (o.k==SPHERE||o.k==CAPSULE)){ if(wid<0){dw=d;wid=i;} else {if(d<dw)wid=i; dw=smin(dw,d,0.11);} }
+  else if(d<h.d){h.d=d;h.id=i;}}
+ if(wid>=0){double n=(vnoise(p*7.0)-0.5)*0.012; dw+=n; if(dw<h.d){h.d=dw;h.id=wid;}}
+ return h;}
+
+static bool raySphere(V ro,V rd,V c,double r,double tmax){V oc=ro-c;double b=dot(oc,rd);double cc=dot(oc,oc)-r*r;double disc=b*b-cc;if(disc<0)return false;double s=std::sqrt(disc);double t1=-b+s;return t1>0 && -b-s<tmax;}
+static void cull(V ro,V rd,double tmax,int layerMask,std::vector<int>&out,bool includePack){out.clear();for(int i=0;i<(int)objs.size();i++){const Obj&o=objs[i];if(o.k==PACK&&!includePack)continue;if(o.k!=PACK && !((layerMask>>o.layer)&1))continue;V c=o.c;double br=o.bound;if(raySphere(ro,rd,c,br,tmax))out.push_back(i);}}
+
+static V calcN(V p,const std::vector<int>&L){double e=0.0015;
+ return nrm(V(mapList(p+V(e,0,0),L).d-mapList(p-V(e,0,0),L).d, mapList(p+V(0,e,0),L).d-mapList(p-V(0,e,0),L).d, mapList(p+V(0,0,e),L).d-mapList(p-V(0,0,e),L).d));}
+
+// studio environment: soft gradient + two big softboxes
+static V env(V d){double t=0.5+0.5*d.y; V c=mixv(V(0.35,0.37,0.40),V(0.95,0.97,1.0),t);
+ // key softbox upper-left-front
+ double k=dot(d,nrm(V(-0.55,0.6,0.6))); if(k>0.9) c=c+V(3.2,3.1,2.9)*clamp01((k-0.9)/0.04);
+ double f=dot(d,nrm(V(0.8,0.2,0.55))); if(f>0.93) c=c+V(1.2,1.35,1.5)*clamp01((f-0.93)/0.03);
+ double r=dot(d,nrm(V(0.2,0.8,-0.6))); if(r>0.9) c=c+V(2.0,2.0,2.0)*clamp01((r-0.9)/0.05);
+ return c;}
+
+static const V KEY=nrm(V(-0.55,0.6,0.6)), FILL=nrm(V(0.8,0.2,0.55)), RIM=nrm(V(0.3,0.7,-0.65));
+
+static double softShadow(V ro,V rd,int mask,double k){std::vector<int>L;cull(ro,rd,8,mask,L,false);if(L.empty())return 1;double res=1,t=0.02;for(int i=0;i<48&&t<6;i++){double h=mapList(ro+rd*t,L).d;if(h<0.001)return 0;res=std::min(res,k*h/t);t+=std::clamp(h,0.01,0.25);}return clamp01(res);} 
+static double ao(V p,V n,const std::vector<int>&L){double o=0,s=1;for(int i=1;i<=5;i++){double h=0.03*i;double d=mapList(p+n*h,L).d;o+=(h-d)*s;s*=0.7;}return clamp01(1-2.2*o);} 
+
+static V refractV(V I,V N,double eta){double c=-dot(N,I);double k=1-eta*eta*(1-c*c);if(k<0)return refl(I,N);return I*eta+N*(eta*c-std::sqrt(k));}
+
+// shade returns rgb (linear) and alpha
+static void shade(V p,V rd,int id,const std::vector<int>&L,int mask,V&col,double&alpha){
+ const Obj&o=objs[id]; V n=calcN(p,L); V v=rd*-1; double ndv=clamp01(dot(n,v));
+ double fres=0.04+0.96*std::pow(1-ndv,5);
+ double sh=softShadow(p+n*0.01,KEY,mask,10); double oc=ao(p,n,L);
+ auto lit=[&](V base,double gloss,double specAmt,double wrap){
+   double dk=clamp01((dot(n,KEY)+wrap)/(1+wrap)), df=clamp01((dot(n,FILL)+wrap)/(1+wrap)), dr=std::pow(clamp01(dot(n,RIM)+0.2),2);
+   V c=base*(V(1.05,1.0,0.95)*(dk*sh*1.15) + V(0.55,0.62,0.72)*(df*0.45) + V(0.42,0.45,0.5)*(0.35*oc)) + V(1,1,1)*(dr*0.35*oc);
+   V h=nrm(KEY+v); double sp=std::pow(clamp01(dot(n,h)),gloss)*specAmt*sh;
+   V h2=nrm(FILL+v); sp+=std::pow(clamp01(dot(n,h2)),gloss)*specAmt*0.3;
+   return c+V(sp,sp,sp)+env(refl(rd,n))*(fres*specAmt*0.5);};
+ alpha=1;
+ switch(o.m){
+ case M_WATER:{V tint=o.k==POOL?srgb(0.90,0.93,0.86):srgb(0.92,0.99,0.96); V rf=refractV(rd,n,1/1.33); V tr=env(rf)*tint*0.95;
+   V rcol=env(refl(rd,n)); V h=nrm(KEY+v); double sp=std::pow(clamp01(dot(n,h)),180)*6.0; double sp2=std::pow(clamp01(dot(n,nrm(FILL+v))),120)*1.5;
+   double fr2=0.08+0.92*std::pow(1-ndv,3);
+   col=mixv(tr,rcol,fr2)+V(sp+sp2,sp+sp2,sp+sp2); col=col*(0.75+0.25*oc);
+   alpha=clamp01((o.k==POOL?0.75:0.30)+0.65*fr2+ (sp+sp2)*0.6); break;}
+ case M_ICE:{V rf=refractV(rd,n,1/1.31); V tr=env(rf)*srgb(0.86,0.94,1.0)*0.6; V q=toLocal(o.R,p-o.c);
+   double frost=fbm(q*6.0+V(o.seed,0,0)); double cracks=std::pow(clamp01(1-std::fabs(vnoise(q*4.0+V(3,1,o.seed))-0.5)*12),3);
+   V rcol=env(refl(rd,n)); double fr2=0.06+0.94*std::pow(1-ndv,3);
+   double sp=std::pow(clamp01(dot(n,nrm(KEY+v))),220)*7.0;
+   col=mixv(tr,rcol,fr2)+V(1,1,1)*(0.35*frost*frost+0.5*cracks)+V(sp,sp,sp);
+   alpha=clamp01(0.30+0.55*fr2+0.35*frost*frost+0.4*cracks+sp*0.5); break;}
+ case M_COCO:{V q=toLocal(o.R,p-o.c); double r=len(q)/o.r; double fib=fbm(V(std::atan2(q.z,q.x)*9.0,q.y*30.0,r*40.0));
+   V base;double gloss=30,spec=0.15,wrap=0.2;
+   if(r>0.965){ // green husk skin, with outer surface check
+     double nz=fbm(q*5.0+V(o.seed,0,0)); base=mixv(srgb(0.30,0.58,0.16),srgb(0.50,0.72,0.22),nz); gloss=60;spec=0.5;}
+   else if(r>0.86){ base=mixv(srgb(0.93,0.89,0.76),srgb(0.84,0.77,0.58),fib); wrap=0.4;}
+   else if(r>0.835){ base=srgb(0.62,0.47,0.30);} 
+   else { base=srgb(0.98,0.97,0.93); gloss=80;spec=0.55;wrap=0.6;}
+   col=lit(base,gloss,spec,wrap); break;}
+ case M_MEAT:{V q=toLocal(o.R,p-o.c); V base= (q.y>o.b.y*0.95)? srgb(0.93,0.88,0.78): srgb(0.99,0.98,0.96);
+   double nz=fbm(q*14.0); base=base*(0.93+0.07*nz); col=lit(base,90,0.6,0.7); col=col+srgb(0.25,0.24,0.2)*0.12; break;}
+ case M_LEAF:{V q=toLocal(o.R,p-o.c); double L=o.b.x,W=o.b.y; double u=q.x/L; double w=std::fabs(q.z)/(W+1e-6);
+   V base=mixv(srgb(0.12,0.48,0.16),srgb(0.30,0.68,0.20),clamp01(0.3+0.7*u*(1-w)));
+   double rib=std::exp(-std::pow(q.z/0.012,2)); double vein=std::pow(std::fabs(std::sin((q.x*1.0-std::fabs(q.z)*1.4)*55.0)),30)*(1-rib);
+   base=mixv(base,srgb(0.70,0.85,0.45),rib*0.8); base=base*(1-0.18*vein);
+   col=lit(base,70,0.7,0.3); break;}
+ default: col=V(1,0,1);
+ }
+}
+
+static V aces(V x){auto f=[](double v){double a=2.51,b=0.03,c=2.43,d=0.59,e=0.14;return clamp01((v*(a*v+b))/(v*(c*v+d)+e));};return V(f(x.x),f(x.y),f(x.z));}
+
+int W=1024,H=1024; const double CAMZ=10.0, HALF=2.5;
+static void camRay(double px,double py,V&ro,V&rd){double sx=(px/W*2-1)*HALF, sy=(1-py/H*2)*HALF; ro=V(0,0,CAMZ); rd=nrm(V(sx,sy,-CAMZ));}
+
+// ---------------- scene building ----------------
+std::mt19937 rng; double rnd(double a,double b){return std::uniform_real_distribution<double>(a,b)(rng);} 
+double PW,PH,PCY,PD; // pack half extents
+
+void addSphere(V c,double r,int layer){Obj o{SPHERE,M_WATER,c,V(),r,0,M3{},r+0.15,layer,0};objs.push_back(o);} 
+void addCaps(V a,V b,double r1,double r2,int layer){Obj o{CAPSULE,M_WATER,a,b,r1,r2,M3{},len(b-a)+std::max(r1,r2)+0.15,layer,0};o.c=a;objs.push_back(o);} 
+void addCoco(V c,double R,double ax,double ay,double az,int layer){Obj o{COCO,M_COCO,c,V(),R,0,rotEuler(ax,ay,az),R*1.1,layer,rnd(0,6)};objs.push_back(o); Obj w=o; w.k=POOL; w.m=M_WATER; objs.push_back(w);} 
+void addBox(Mat m,V c,V hb,double rr,double ax,double ay,double az,int layer){Obj o{RBOX,m,c,hb,rr,0,rotEuler(ax,ay,az),len(hb)+rr+0.02,layer,rnd(0,9)};objs.push_back(o);} 
+void addLeaf(V base,double L,double Wd,double bend,double ax,double ay,double az,int layer){Obj o{LEAF,M_LEAF,base,V(L,Wd,bend),0,0,rotEuler(ax,ay,az),L*1.05+std::fabs(bend)+0.1,layer,0};objs.push_back(o);} 
+
+// keep front-layer items clear of the label: allowed if outside pack x-span or below the lower 15% of the pack
+bool frontOK(V c,double r){double bottom=PCY-PH; if(std::fabs(c.x)-r>PW+0.05) return true; return c.y+r < bottom+0.16*2*PH;}
+
+void crown(double cy,double rx,double rz,int n,int layer,double hmax){ // splash crown wrapping the pack base
+ for(int i=0;i<n;i++){double a=(i+rnd(-0.3,0.3))/n*2*M_PI; double z=std::sin(a)*rz; if(layer==1&&z<0.05)continue; if(layer==0&&z>-0.05)continue;
+  V b(std::cos(a)*rx,cy,z); addSphere(b,rnd(0.09,0.15),layer);
+  double h=rnd(0.35,1.0)*hmax; V dir=nrm(V(std::cos(a)*0.55,1.0,std::sin(a)*0.4)); V tip=b+dir*h;
+  if(layer==1 && !frontOK(tip,0.06)) { tip=b+dir*(0.6*h); }
+  addCaps(b,tip,0.07,0.025,layer); addSphere(tip+dir*0.06,rnd(0.035,0.06),layer);
+  if(rnd(0,1)<0.7){V dp=tip+dir*rnd(0.18,0.35)+V(rnd(-0.1,0.1),0,0); if(layer==0||frontOK(dp,0.04)) addSphere(dp,rnd(0.02,0.045),layer);} }
+ // pool sheet at the base
+ for(int i=0;i<24;i++){double a=i/24.0*2*M_PI; double z=std::sin(a)*rz*0.8; if(layer==1&&z<0.0)continue; if(layer==0&&z>0.0)continue; addSphere(V(std::cos(a)*rx*0.85,cy-0.06,z),0.11,layer);} }
+
+void swoosh(V p0,V p1,V p2,double r0,double r1,int n,int layer){ // quadratic bezier ribbon of metaballs
+ for(int i=0;i<n;i++){double t=i/(double)(n-1); V p=p0*((1-t)*(1-t))+p1*(2*(1-t)*t)+p2*(t*t); double r=mixd(r0,r1,t)*(0.85+0.3*std::sin(t*17+rnd(0,1)));
+  if(layer==1 && !frontOK(p,r)) continue; addSphere(p,r,layer);} 
+ V e=p2; for(int k=0;k<6;k++){V d=e+V(rnd(-0.35,0.35),rnd(-0.1,0.4),rnd(-0.1,0.1)); if(layer==1&&!frontOK(d,0.05))continue; addSphere(d,rnd(0.02,0.06),layer);} }
+
+void droplets(int n,int layer,double zmin,double zmax){int tries=0;while(n>0&&tries<500){tries++;V c(rnd(-1.9,1.9),rnd(-1.8,1.8),rnd(zmin,zmax));double r=rnd(0.018,0.07);
+ if(layer==1&&!frontOK(c,r))continue; if(layer==0 && std::fabs(c.x)<PW*0.8 && std::fabs(c.y-PCY)<PH*0.9) continue; addSphere(c,r,layer);n--;}}
+
+void buildScene(int sku){objs.clear(); rng.seed(1234+sku*77);
+ double s = (sku%2==0)?1:-1; // mirror alternate SKUs for variety
+ bool namhom=(sku==1||sku==4); bool carton=(sku>=2);
+ double bottom=PCY-PH;
+ // pack proxy (shadow only)
+ Obj pk{PACK,M_PACK,V(0,PCY,0),V(PW*0.92,PH,PD),0.06,0,M3{},std::max(PW,PH)*1.5,2,0}; objs.push_back(pk);
+ // BACK LAYER
+ addCoco(V(-1.15*s,0.75,-1.1),0.78,0.55,0.0,0.45*s,0);
+ addCoco(V(1.2*s,-0.95,-0.9),0.62,0.35,0.0,-0.6*s,0);
+ if(carton) addCoco(V(1.35*s,1.25,-1.6),0.45,0.9,0.3,-0.3*s,0);
+ swoosh(V(-1.7*s,-1.2,-0.5),V(-0.2*s,1.9,-0.9),V(1.6*s,0.45,-0.6),0.07,0.17,70,0);
+ if(sku==3||sku==0) swoosh(V(1.7*s,-0.4,-0.4),V(0.3*s,-0.1,-1.0),V(-1.2*s,1.6,-0.7),0.04,0.10,50,0);
+ crown(bottom+0.05,PW*1.25,0.55,16,0,0.75);
+ int nl = namhom?4:2;
+ for(int i=0;i<nl;i++){double a=-0.2+0.5*i; addLeaf(V(0.55*s*(i%2?-1:1),bottom+0.6+0.4*i,-1.3-0.1*i),rnd(1.5,2.1),rnd(0.17,0.24),rnd(0.12,0.3),1.25+rnd(-0.25,0.25),rnd(-0.3,0.3)+(i%2?M_PI:0),0.9+a*(i%2?-1:1),0);} 
+ addBox(M_ICE,V(-1.3*s,-0.2,-0.6),V(0.17,0.17,0.17),0.04,0.5,0.7,0.2,0);
+ addBox(M_MEAT,V(1.05*s,0.9,-0.5),V(0.2,0.05,0.12),0.03,0.7,0.4,0.9,0);
+ droplets(26,0,-1.2,-0.2);
+ // FRONT LAYER (kept clear of logo/label)
+ crown(bottom+0.05,PW*1.25,0.55,16,1,0.55);
+ addBox(M_ICE,V(-(PW+0.45)*s,bottom+0.35,0.7),V(0.19,0.19,0.19),0.045,0.6,0.5,0.35,1);
+ addBox(M_ICE,V((PW+0.55)*s,bottom+0.15,0.9),V(0.15,0.15,0.15),0.04,0.2,0.9,-0.4,1);
+ if(carton) addBox(M_ICE,V((PW+0.6)*s,0.75,0.6),V(0.13,0.13,0.13),0.035,0.9,0.2,0.6,1);
+ addBox(M_MEAT,V(-(PW+0.75)*s,0.35,0.6),V(0.22,0.05,0.13),0.035,0.4,-0.5,0.6,1);
+ addBox(M_MEAT,V((PW+0.35)*s,bottom-0.05,1.1),V(0.18,0.045,0.11),0.03,-0.6,0.3,-0.4,1);
+ addCoco(V(-(PW+0.95)*s,bottom-0.15,0.9),0.5,0.75,0.0,0.25*s,1);
+ if(namhom) addLeaf(V((PW+0.15)*s,bottom+0.05,0.9),1.25,0.16,0.25,1.2,(s>0?0.0:M_PI),0.55,1);
+ swoosh(V(-1.9*s,bottom-0.1,0.5),V(0,bottom-0.25,1.2),V(1.8*s,bottom+0.25,0.6),0.05,0.09,60,1);
+ droplets(22,1,0.3,1.5);
+}
+
+int main(int argc,char**argv){
+ if(argc<8){fprintf(stderr,"usage: renderer sku mode(back|front|shadow) out.rgba W packAspect packHeightWorld packCenterY\n");return 1;}
+ int sku=atoi(argv[1]); std::string mode=argv[2]; std::string out=argv[3]; W=H=atoi(argv[4]);
+ double aspect=atof(argv[5]); double phw=atof(argv[6]); PCY=atof(argv[7]); PH=phw/2; PW=PH*aspect; PD=PW*0.8;
+ buildScene(sku);
+ int mask = mode=="back"?1:(mode=="front"?2:3);
+ std::vector<float> img(W*H*4,0.f);
+ std::atomic<int> row(0); int nt=std::max(1u,std::thread::hardware_concurrency());
+ const int SS=3; // 2x2 supersampling
+ auto worker=[&](){std::vector<int>L; int y; while((y=row++)<H){for(int x=0;x<W;x++){V acc(0,0,0);double aa=0;
+   for(int sy=0;sy<SS;sy++)for(int sx=0;sx<SS;sx++){V ro,rd; camRay(x+(sx+0.5)/SS,y+(sy+0.5)/SS,ro,rd);
+    if(mode=="shadow"){ // backdrop wall at z=-2.6, drop shadow of everything (incl. pack proxy) from key light
+      double t=(ro.z+1.9)/(-rd.z); V p=ro+rd*t; V ld=nrm(V(-0.28,0.42,1.0)); std::vector<int>S; cull(p,ld,12,3,S,true); S.erase(std::remove_if(S.begin(),S.end(),[](int i){return objs[i].k==SPHERE||objs[i].k==CAPSULE;}),S.end());
+      double res=1,tt=0.05; for(int i=0;i<64&&tt<9&&!S.empty();i++){double h=mapList(p+ld*tt,S).d; if(h<0.002){res=0;break;} res=std::min(res,3.5*h/tt); tt+=std::clamp(h,0.02,0.3);} 
+      double a=(1-clamp01(res)); aa+=a*0.24; continue; }
+    cull(ro,rd,30,mask,L,false); if(L.empty())continue; double t=0; int hit=-1; V p;
+    for(int i=0;i<220&&t<25;i++){p=ro+rd*t; Hit h=mapList(p,L); if(h.d<0.0007*(1+t*0.1)){hit=h.id;break;} t+=h.d*0.9;}
+    if(hit<0)continue; V c;double a; shade(p,rd,hit,L,mask,c,a); c=aces(c*1.05); acc=acc+c*a; aa+=a; }
+   double n=SS*SS; float*px=&img[(y*W+x)*4];
+   if(mode=="shadow"){px[0]=0.055f;px[1]=0.13f;px[2]=0.28f;px[3]=aa/n;} else { if(aa>0){V c=acc*(1.0/aa); px[0]=std::pow(c.x,1/2.2);px[1]=std::pow(c.y,1/2.2);px[2]=std::pow(c.z,1/2.2);} px[3]=aa/n; }
+  }}};
+ std::vector<std::thread> th; for(int i=0;i<nt;i++)th.emplace_back(worker); for(auto&t:th)t.join();
+ std::vector<uint8_t> b(W*H*4); for(size_t i=0;i<b.size();i++){double v=img[i];b[i]=(uint8_t)std::lround(clamp01(v)*255);} 
+ FILE*f=fopen(out.c_str(),"wb"); fwrite(b.data(),1,b.size(),f); fclose(f);
+ fprintf(stderr,"sku %d %s done (%zu objects, %d threads)\n",sku,mode.c_str(),objs.size(),nt); return 0;}

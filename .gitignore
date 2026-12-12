@@ -1,0 +1,6 @@
+research/
+work/
+shots-local/
+renderer/renderer
+assets/packs/*.png
+!assets/packs/*-thumb.png
