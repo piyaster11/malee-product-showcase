@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Malee Coconut Water — Product Showcase Mockup</title>
-<meta name="description" content="Concept mockup of the Malee Thailand Coconut Water product category with official product information from malee.co.th.">
+<meta name="description" content="Concept mockup of Malee Thailand product categories (Coconut Water, Fruit Juice, Canned Fruit) with official product information from malee.co.th.">
 <style>
 @font-face{font-family:Lilita;src:url(assets/fonts/LilitaOne-Regular.ttf);font-display:swap}
 @font-face{font-family:Antonio;src:url(assets/fonts/Antonio-VariableFont_wght.ttf);font-weight:100 700;font-display:swap}
@@ -197,6 +197,11 @@ body.fj .counter{display:none}
 .hl:before{content:"★";color:var(--stk2,#FF4F7B);font-size:13px}
 body.fj .desc{-webkit-line-clamp:2}
 body.fj .official{font-size:15px}
+/* CANNED FRUIT */
+body.cf .thumbs.many button img{max-width:54px;object-fit:contain}
+.slot img{max-width:96%;object-fit:contain}
+html[lang=th] body.cf .sticker{margin-bottom:18px}
+html[lang=en] body.cf h1{font-size:clamp(52px,6.4vw,104px)}
 .thumbs.many{max-width:calc(100vw - 150px);overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
 .thumbs.many::-webkit-scrollbar{display:none}
 .thumbs.many button{width:58px;flex:none}
@@ -320,13 +325,14 @@ body.fj .official{font-size:15px}
 <div class="toast" id="toast"></div>
 
 <script src="fruit-data.js"></script>
+<script src="canned-data.js"></script>
 <script>
 // ---- Official data: malee.co.th (EN + TH product pages, fetched 13 Dec 2026) + legible nutrition labels on the official pack images ----
 const CATS=[
  {slug:'fruit-juice',en:'Fruit Juice',th:'น้ำผลไม้',img:1,live:'fj'},
  {slug:'coconut-water',en:'Coconut Water',th:'น้ำมะพร้าว',img:2,live:'coco'},
  {slug:'vegetable-juice',en:'Vegetable Juice',th:'น้ำผัก',img:3},
- {slug:'canned-fruit',en:'Canned Fruit',th:'ผลไม้กระป๋อง',img:4},
+ {slug:'canned-fruit',en:'Canned Fruit',th:'ผลไม้กระป๋อง',img:4,live:'cf'},
  {slug:'dairy',en:'Dairy',th:'ผลิตภัณฑ์นม',img:5},
  {slug:'plant-based',en:'Plant-Based',th:'แพลนต์เบส',img:6}];
 const STORY_EN='We carefully select and produce from natural coconut water, which may vary in color and taste depending on the coconuts used. It contains natural nutrients and is not made from concentrated coconut water.';
@@ -423,20 +429,54 @@ const FJS=[];FJP.forEach((p,pi)=>{const c=FJCFG[p.slug];p.cfg=c;p.first=FJS.leng
 const LINES=[{k:'all',en:'All',th:'ทั้งหมด'},{k:'malee-premium',en:'Premium',th:'พรีเมียม'},{k:'malee-signature',en:'Signature',th:'ซิกเนเจอร์'},{k:'malee-tropical',en:'Tropical',th:'ทรอปิคอล'}];
 const TF={en:{crumb:'Product › <b>Fruit Juice</b>',story:'Product description',hl:'Official highlights',range:'Range',category:'Category',sizesL:'Pack sizes',catName:'Fruit Juice',
   verified:'Names, descriptions, highlights and pack images from malee.co.th (EN + TH product pages), fetched 13 Dec 2026. Pack artwork unaltered. Nutrition panels and ingredients for Fruit Juice are not transcribed in this mockup — please check the official pack and product page.',
-  title:'Malee Fruit Juice — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix Fruit Juice & Coconut Water in your 6-pack box · '+n+' slots left',inCat:'You are in Fruit Juice',packAlt:'Official Malee pack'},
+  title:'Malee Fruit Juice — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix Fruit Juice, Canned Fruit & Coconut Water in your 6-pack box · '+n+' slots left',inCat:'You are in Fruit Juice',packAlt:'Official Malee pack'},
  th:{crumb:'ผลิตภัณฑ์ › <b>น้ำผลไม้</b>',story:'รายละเอียดสินค้า',hl:'จุดเด่นจากเว็บไซต์ทางการ',range:'ซีรีส์',category:'หมวดหมู่',sizesL:'ขนาดบรรจุ',catName:'น้ำผลไม้',
   verified:'ชื่อสินค้า รายละเอียด จุดเด่น และภาพบรรจุภัณฑ์จาก malee.co.th (ภาษาไทยและอังกฤษ) วันที่ 13 ธ.ค. 2569 · ภาพบรรจุภัณฑ์ไม่ได้ดัดแปลง · ม็อกอัปนี้ไม่ได้แสดงตารางโภชนาการและส่วนประกอบของน้ำผลไม้ กรุณาดูจากฉลากและหน้าสินค้าทางการ',
-  title:'มาลี น้ำผลไม้ — ม็อกอัปโชว์เคสสินค้า',details:'รายละเอียดสินค้า',hint:n=>'จัดกล่อง 6 ชิ้น ผสมน้ำผลไม้และน้ำมะพร้าวได้ · เหลืออีก '+n+' ช่อง',inCat:'คุณอยู่ในหมวดน้ำผลไม้',packAlt:'บรรจุภัณฑ์ทางการของมาลี'}};
-let catKey='coco',fjLine='all',cocoCur=0,fjCur=FJS.findIndex(s=>s.id==='malee-premium-orange-juice-1000ml');
-const L=()=>catKey==='fj'?FJS:SKUS;
-const tf=k=>TF[lang][k];
-const fjSz=s=>lang==='th'?s.ml+' มล.':s.size;
-const fjShort=s=>s.p.cfg.s[lang==='th'?1:0];
-const fjSub=s=>lang==='th'?s.p.sub_th:s.p.sub_en;
-const fjVisible=()=>FJP.filter(p=>fjLine==='all'||p.line===fjLine);
-// box ids -> pack info (Coconut Water + Fruit Juice)
+  title:'มาลี น้ำผลไม้ — ม็อกอัปโชว์เคสสินค้า',details:'รายละเอียดสินค้า',hint:n=>'จัดกล่อง 6 ชิ้น ผสมน้ำผลไม้ ผลไม้กระป๋อง และน้ำมะพร้าวได้ · เหลืออีก '+n+' ช่อง',inCat:'คุณอยู่ในหมวดน้ำผลไม้',packAlt:'บรรจุภัณฑ์ทางการของมาลี'}};
+// ---- Canned Fruit stage config (mockup styling only: stage colour, syrup splash family rendered by renderer/renderer.cpp via renderer/render_canned.sh, short display headline)
+//  families: 1 longan, 2 lychee, 3 rambutan, 4 fruit cocktail, 5 toddy palm, 6 water chestnut, 7 rambutan + pineapple
+const CFCFG={
+ 'malee-longan-in-heavy-syrup':{f:1,bg:'#FFD36E',stk:'#E3292A',t:['Longan','ลำไย'],s:['Longan','ลำไย']},
+ 'malee-lychee-in-heavy-syrup':{f:2,bg:'#FF9DB5',stk:'#E3292A',t:['Lychee','ลิ้นจี่'],s:['Lychee','ลิ้นจี่']},
+ 'malee-rambutan-in-heavy-syrup':{f:3,bg:'#FF8A7A',stk:'#2E7D32',t:['Ram-<br>butan','เงาะ'],s:['Rambutan','เงาะ']},
+ 'malee-rambutan-with-pineapple-in-heavy-syrup':{f:7,bg:'#FFC94D',stk:'#E3292A',t:['Rambutan<br>+ Pineapple','เงาะไส้<br>สับปะรด'],s:['Ramb.+Pine','เงาะสับปะรด']},
+ 'malee-fruit-cocktail-formula-mixed-with-longan':{f:4,bg:'#FFB37A',stk:'#E3292A',t:['Cocktail<br>+ Longan','ฟรุตค็อกเทล<br>+ ลำไย'],s:['Cocktail','ค็อกเทลลำไย']},
+ 'malee-fruit-cocktail-formula-mixed-with-toddy-palm':{f:4,bg:'#FFA98F',stk:'#2E7D32',t:['Cocktail<br>+ Toddy','ฟรุตค็อกเทล<br>+ ลูกตาล'],s:['Cocktail+Toddy','ค็อกเทลลูกตาล']},
+ 'malee-toddy-palm-in-heavy-syrup':{f:5,bg:'#B9E4C9',stk:'#E3292A',t:['Toddy<br>Palm','ลูกตาล'],s:['Toddy Palm','ลูกตาล']},
+ 'malee-water-chestnut-in-heavy-syrup':{f:6,bg:'#C7B8F0',stk:'#E3292A',t:['Water<br>Chestnut','แห้ว'],s:['Chestnut','แห้ว']},
+ 'firstchoice-longan-in-heavy-syrup':{f:1,bg:'#F6D77A',stk:'#2E7D32',t:['Longan','ลำไย'],s:['Longan','ลำไย']},
+ 'firstchoice-lychee-in-heavy-syrup':{f:2,bg:'#F7A8BF',stk:'#2E7D32',t:['Lychee','ลิ้นจี่'],s:['Lychee','ลิ้นจี่']},
+ 'firstchoice-rambutan-in-heavy-syrup':{f:3,bg:'#F59A8A',stk:'#2E7D32',t:['Ram-<br>butan','เงาะ'],s:['Rambutan','เงาะ']},
+ 'farmer-longan-in-heavy-syrup':{f:1,bg:'#FFE27A',stk:'#3E9B2F',t:['Longan','ลำไย'],s:['Longan','ลำไย']},
+ 'farmer-lychee-in-heavy-syrup':{f:2,bg:'#FFB1A8',stk:'#3E9B2F',t:['Lychee','ลิ้นจี่'],s:['Lychee','ลิ้นจี่']},
+ 'farmer-rambutan-in-heavy-syrup':{f:3,bg:'#FF9E80',stk:'#3E9B2F',t:['Ram-<br>butan','เงาะ'],s:['Rambutan','เงาะ']}};
+const CFORDER=Object.keys(CFCFG);
+const CFP=CANNED.slice().sort((a,b)=>CFORDER.indexOf(a.slug)-CFORDER.indexOf(b.slug));
+// h = can height in stage units (stage = 5 units): tall 20 oz / 8.25 oz cans use the T splash, squat 6 oz cans use the Q splash
+const CFS=[];CFP.forEach((p,pi)=>{const c=CFCFG[p.slug];p.cfg=c;p.first=CFS.length;p.sizes.forEach(z=>{const q=z.oz<7;CFS.push({cf:true,pi,p,oz:z.oz,size:z.en,size_th:z.th,id:z.file,h:q?2.3:3.3,bg:c.bg,stk:c.stk,r:'cf'+c.f+(q?'Q':'T')})})});
+const CFLINES=[{k:'all',en:'All',th:'ทั้งหมด'},{k:'malee',en:'Malee',th:'ตรามาลี'},{k:'first-choice',en:'First Choice',th:'ตราเฟิร์สช้อย'},{k:'farmer',en:'Farmer',th:'ตราชาวสวน'}];
+const TC={en:{crumb:'Product › <b>Canned Fruit</b>',story:'Product description',hl:'Product facts',range:'Brand',category:'Category',sizesL:'Can sizes',catName:'Canned Fruit',syrup:'In heavy syrup',
+  verified:'Names, descriptions, can sizes and can images from malee.co.th (EN + TH product pages), fetched 14 Dec 2026. Can artwork unaltered. malee.co.th does not publish nutrition panels or ingredients for Canned Fruit online, so none are shown — please check the can label and the official product page.',
+  title:'Malee Canned Fruit — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix Canned Fruit, Fruit Juice & Coconut Water in your 6-pack box · '+n+' slots left',inCat:'You are in Canned Fruit',packAlt:'Official Malee can'},
+ th:{crumb:'ผลิตภัณฑ์ › <b>ผลไม้กระป๋อง</b>',story:'รายละเอียดสินค้า',hl:'ข้อมูลสินค้า',range:'แบรนด์',category:'หมวดหมู่',sizesL:'ขนาดกระป๋อง',catName:'ผลไม้กระป๋อง',syrup:'ในน้ำเชื่อม',
+  verified:'ชื่อสินค้า รายละเอียด ขนาด และภาพกระป๋องจาก malee.co.th (ภาษาไทยและอังกฤษ) วันที่ 14 ธ.ค. 2569 · ภาพกระป๋องไม่ได้ดัดแปลง · malee.co.th ไม่ได้เผยแพร่ตารางโภชนาการและส่วนประกอบของผลไม้กระป๋องทางออนไลน์ จึงไม่แสดง กรุณาดูจากฉลากและหน้าสินค้าทางการ',
+  title:'มาลี ผลไม้กระป๋อง — ม็อกอัปโชว์เคสสินค้า',details:'รายละเอียดสินค้า',hint:n=>'จัดกล่อง 6 ชิ้น ผสมผลไม้กระป๋อง น้ำผลไม้ และน้ำมะพร้าวได้ · เหลืออีก '+n+' ช่อง',inCat:'คุณอยู่ในหมวดผลไม้กระป๋อง',packAlt:'กระป๋องทางการของมาลี'}};
+// multi-SKU categories (sub-line filter + flavour strip): Fruit Juice and Canned Fruit share one template
+const MC={fj:{key:'fj',slug:'fruit-juice',dir:'fj',P:FJP,S:FJS,LINES:LINES,TF:TF,line:'all',cur:FJS.findIndex(s=>s.id==='malee-premium-orange-juice-1000ml')},
+ cf:{key:'cf',slug:'canned-fruit',dir:'cf',P:CFP,S:CFS,LINES:CFLINES,TF:TC,line:'all',cur:CFS.findIndex(s=>s.id==='malee-longan-in-heavy-syrup-20oz')}};
+let catKey='coco',cocoCur=0;
+const M=()=>MC[catKey];
+const L=()=>M()?M().S:SKUS;
+const tf=k=>(M()||MC.fj).TF[lang][k];
+const mSz=s=>s.fj?(lang==='th'?s.ml+' มล.':s.size):(lang==='th'?s.size_th:s.size);
+const mShort=s=>s.p.cfg.s[lang==='th'?1:0];
+const mSub=s=>lang==='th'?s.p.sub_th:s.p.sub_en;
+const mVisible=(m=M())=>m.P.filter(p=>m.line==='all'||p.line===m.line);
+const mPills=s=>{const p=s.p,b=lang==='th'?p.b_th:p.b_en;return b&&b.length?b:[mSub(s),MC.cf.TF[lang].syrup]};
+// box ids -> pack info (Coconut Water + Fruit Juice + Canned Fruit)
 const ITEM={};SKUS.forEach((s,i)=>ITEM[s.id]={thumb:'assets/packs/'+s.id+'-thumb.png',short:()=>short(s),fmt:()=>fmt(s)});
-FJS.forEach(s=>ITEM[s.id]={thumb:'assets/packs/fj/'+s.id+'-thumb.webp',short:()=>fjShort(s)+' · '+fjSz(s),fmt:()=>fjSub(s)});
+FJS.forEach(s=>ITEM[s.id]={thumb:'assets/packs/fj/'+s.id+'-thumb.webp',short:()=>mShort(s)+' · '+mSz(s),fmt:()=>mSub(s)});
+CFS.forEach(s=>ITEM[s.id]={thumb:'assets/packs/cf/'+s.id+'-thumb.webp',short:()=>mShort(s)+' · '+mSz(s),fmt:()=>mSub(s)+' · '+MC.cf.TF[lang].catName});
 let lang=localStorage.getItem('mpsLang')||'en';
 const $=s=>document.getElementById(s);
 const t=k=>T[lang][k];
@@ -453,43 +493,44 @@ box=box.filter(b=>b&&ITEM[b.id]);
 SKUS.forEach(s=>{['shadow','back','front'].forEach(l=>{new Image().src='assets/render/sku'+s.r+'-'+l+'.webp'});new Image().src='assets/packs/'+s.id+'.webp'});
 function buildCats(){const c=$('cats');c.innerHTML='';CATS.forEach(k=>{const on=k.live===catKey;const b=document.createElement('button');b.className='cat'+(on?' on':'');b.dataset.cat=k.slug;
  b.innerHTML=(lang==='th'?k.th:k.en)+' <small>'+(k.live?t('now'):t('next'))+'</small>';b.title=k.live?'':t('preview');if(on)b.setAttribute('aria-current','page');
- b.onclick=()=>{if(k.live){if(on){toast(k.live==='fj'?tf('inCat'):(lang==='th'?'คุณอยู่ในหมวดน้ำมะพร้าว':'You are in Coconut Water'));return}switchCat(k.live);return}catModal(k)};c.appendChild(b)})}
-function setUrl(){const q=new URLSearchParams(location.search);q.delete('sku');q.delete('flavor');q.delete('size');q.set('category',catKey==='fj'?'fruit-juice':'coconut-water');
- if(catKey==='fj'){const s=FJS[cur];q.set('flavor',s.p.slug);q.set('size',s.ml)}else q.set('sku',cur+1);
- history.replaceState(null,'','?'+q.toString()+location.hash.replace(/^#(fruit-juice|coconut-water)$/,''))}
-function preloadFj(i){const s=FJS[i];if(!s)return;['shadow','back','front'].forEach(l=>{new Image().src='assets/render/'+s.r+'-'+l+'.webp'});new Image().src='assets/packs/fj/'+s.id+'.webp'}
-function switchCat(k,idx){if(busy)return;if(catKey==='fj')fjCur=cur;else cocoCur=cur;busy=true;const st=$('stage');$('left').classList.add('swap');st.classList.remove('in');st.classList.add('out');
- setTimeout(()=>{catKey=k;document.body.classList.toggle('fj',k==='fj');cur=idx!=null?idx:(k==='fj'?fjCur:cocoCur);applyBg(cur);setStage(cur);applyLang();setUrl();
+ b.onclick=()=>{if(k.live){if(on){toast(MC[k.live]?MC[k.live].TF[lang].inCat:(lang==='th'?'คุณอยู่ในหมวดน้ำมะพร้าว':'You are in Coconut Water'));return}switchCat(k.live);return}catModal(k)};c.appendChild(b)});
+ const a=c.querySelector('.cat.on');if(a&&(a.offsetLeft<c.scrollLeft||a.offsetLeft+a.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=a.offsetLeft-c.clientWidth/2+a.offsetWidth/2}
+function setUrl(){const q=new URLSearchParams(location.search);['sku','flavor','size','line'].forEach(k=>q.delete(k));const m=M();q.set('category',m?m.slug:'coconut-water');
+ if(m){const s=m.S[cur];q.set('flavor',s.p.slug);q.set('size',s.fj?s.ml:s.oz);if(m.line!=='all')q.set('line',m.line)}else q.set('sku',cur+1);
+ history.replaceState(null,'','?'+q.toString()+location.hash.replace(/^#(fruit-juice|coconut-water|canned-fruit)$/,''))}
+function preloadM(m,i){const s=m.S[i];if(!s)return;['shadow','back','front'].forEach(l=>{new Image().src='assets/render/'+s.r+'-'+l+'.webp'});new Image().src='assets/packs/'+m.dir+'/'+s.id+'.webp'}
+function switchCat(k,idx){if(busy)return;if(M())M().cur=cur;else cocoCur=cur;busy=true;const st=$('stage');$('left').classList.add('swap');st.classList.remove('in');st.classList.add('out');
+ setTimeout(()=>{catKey=k;document.body.classList.toggle('fj',!!MC[k]);document.body.classList.toggle('cf',k==='cf');cur=idx!=null?idx:(MC[k]?MC[k].cur:cocoCur);applyBg(cur);setStage(cur);applyLang();setUrl();
   $('left').classList.remove('swap');st.classList.remove('out');st.classList.add('pre');void st.offsetWidth;st.classList.remove('pre');st.classList.add('in');setTimeout(()=>busy=false,500)},430)}
-function buildLines(){const el=$('lines');el.innerHTML='';LINES.forEach(l=>{const n=l.k==='all'?FJP.length:FJP.filter(p=>p.line===l.k).length;const b=document.createElement('button');b.className='line'+(fjLine===l.k?' on':'');
- b.innerHTML=(lang==='th'?l.th:l.en)+' <b>'+n+'</b>';b.setAttribute('aria-pressed',fjLine===l.k);b.onclick=()=>{fjLine=l.k;buildLines();buildThumbs();const v=fjVisible();if(!v.includes(FJS[cur].p))go(v[0].first);else markThumbs()};el.appendChild(b)})}
-function markThumbs(){[...$('thumbs').children].forEach(b=>{const on=catKey==='fj'?+b.dataset.pi===FJS[cur].pi:+b.dataset.i===cur;b.classList.toggle('on',on);if(on&&catKey==='fj'){const th=$('thumbs');const x=b.offsetLeft-th.clientWidth/2+b.offsetWidth/2;th.scrollTo({left:x})}})}
+function buildLines(){const m=M(),el=$('lines');el.innerHTML='';if(!m)return;m.LINES.forEach(l=>{const n=l.k==='all'?m.P.length:m.P.filter(p=>p.line===l.k).length;const b=document.createElement('button');b.className='line'+(m.line===l.k?' on':'');
+ b.innerHTML=(lang==='th'?l.th:l.en)+' <b>'+n+'</b>';b.setAttribute('aria-pressed',m.line===l.k);b.onclick=()=>{m.line=l.k;buildLines();buildThumbs();const v=mVisible(m);if(!v.includes(m.S[cur].p))go(v[0].first);else{markThumbs();setUrl()}};el.appendChild(b)})}
+function markThumbs(){const m=M();[...$('thumbs').children].forEach(b=>{const on=m?+b.dataset.pi===m.S[cur].pi:+b.dataset.i===cur;b.classList.toggle('on',on);if(on&&m){const th=$('thumbs');const x=b.offsetLeft-th.clientWidth/2+b.offsetWidth/2;th.scrollTo({left:x})}})}
 function catModal(k){$('mbody').innerHTML='<h3>'+t('catTitle')(k)+'</h3><img src="assets/cats/cat-'+k.img+'.webp" alt=""><p>'+t('catBody')+'</p><div class="row"><button onclick="closeModal()">'+t('ok')+'</button><a href="https://www.malee.co.th/'+(lang==='th'?'th/':'')+'product-category/'+k.slug+'/" target="_blank" rel="noopener">'+t('catLink')+' ↗</a></div>';$('modal').classList.add('show');toast(t('preview')+' · '+t('catTitle')(k))}
-function buildThumbs(){const th=$('thumbs');th.innerHTML='';th.classList.toggle('many',catKey==='fj');
- if(catKey==='fj'){fjVisible().forEach(p=>{const s=FJS[p.first];const b=document.createElement('button');b.dataset.pi=s.pi;b.innerHTML='<img src="assets/packs/fj/'+s.id+'-thumb.webp" alt="" loading="lazy"><span>'+fjShort(s)+'</span>';b.title=(lang==='th'?p.th:p.en);b.setAttribute('aria-label',b.title);b.onclick=()=>go(p.first);th.appendChild(b)});markThumbs();return}
+function buildThumbs(){const th=$('thumbs'),m=M();th.innerHTML='';th.classList.toggle('many',!!m);
+ if(m){mVisible(m).forEach(p=>{const s=m.S[p.first];const b=document.createElement('button');b.dataset.pi=s.pi;b.innerHTML='<img src="assets/packs/'+m.dir+'/'+s.id+'-thumb.webp" alt="" loading="lazy"><span>'+mShort(s)+'</span>';b.title=(lang==='th'?p.th:p.en)+(m.key==='cf'?' · '+mSub(s):'');b.setAttribute('aria-label',b.title);b.onclick=()=>go(p.first);th.appendChild(b)});markThumbs();return}
  SKUS.forEach((s,i)=>{const b=document.createElement('button');b.dataset.i=i;b.innerHTML='<img src="assets/packs/'+s.id+'-thumb.png" alt=""><span>'+sz(s)+'</span>';b.title=nm(s)+' · '+sz(s);b.setAttribute('aria-label',b.title);b.onclick=()=>go(i);th.appendChild(b)})}
-function setStage(i){if(catKey==='fj')return fjStage(i);const s=SKUS[i];$('lShadow').src='assets/render/sku'+s.r+'-shadow.webp';$('lBack').src='assets/render/sku'+s.r+'-back.webp';$('lFront').src='assets/render/sku'+s.r+'-front.webp';
+function setStage(i){if(M())return mStage(i);const s=SKUS[i];$('lShadow').src='assets/render/sku'+s.r+'-shadow.webp';$('lBack').src='assets/render/sku'+s.r+'-back.webp';$('lFront').src='assets/render/sku'+s.r+'-front.webp';
  const p=$('lPack');p.src='assets/packs/'+s.id+'.webp';p.alt='Official Malee COCO pack — '+P(s).en+' '+s.size;const h=s.h/5*100;p.style.height=h+'%';p.style.top=(50+2-h/2)+'%';}
-function fjStage(i){const s=FJS[i];['Shadow','Back','Front'].forEach(l=>$('l'+l).src='assets/render/'+s.r+'-'+l.toLowerCase()+'.webp');
- const p=$('lPack');p.src='assets/packs/fj/'+s.id+'.webp';p.alt=tf('packAlt')+' — '+s.p.en+' '+s.size;const h=s.h/5*100;p.style.height=h+'%';p.style.top=(50+2-h/2)+'%';
- const v=fjVisible(),k=v.indexOf(s.p);[v[(k+1)%v.length],v[(k-1+v.length)%v.length]].forEach(q=>q&&preloadFj(q.first));}
-function fjText(i){const s=FJS[i],p=s.p;$('sticker').textContent=(fjSub(s)+' · '+fjSz(s)).toUpperCase();$('sticker').style.setProperty('--stk',s.stk);document.documentElement.style.setProperty('--stk2',s.stk);
+function mStage(i){const m=M(),s=m.S[i];['Shadow','Back','Front'].forEach(l=>$('l'+l).src='assets/render/'+s.r+'-'+l.toLowerCase()+'.webp');
+ const p=$('lPack');p.src='assets/packs/'+m.dir+'/'+s.id+'.webp';p.alt=tf('packAlt')+' — '+s.p.en+(m.key==='cf'?' ('+s.p.sub_en+')':'')+' '+s.size;const h=s.h/5*100;p.style.height=h+'%';p.style.top=(50+2-h/2)+'%';
+ const v=mVisible(m),k=v.indexOf(s.p);[v[(k+1)%v.length],v[(k-1+v.length)%v.length]].forEach(q=>q&&preloadM(m,q.first));}
+function mText(i){const m=M(),s=m.S[i],p=s.p;$('sticker').textContent=(mSub(s)+' · '+mSz(s)).toUpperCase();$('sticker').style.setProperty('--stk',s.stk);document.documentElement.style.setProperty('--stk2',s.stk);
  $('title').innerHTML=p.cfg.t[lang==='th'?1:0];$('official').textContent=lang==='th'?p.th:p.en;
- const sb=$('sizes');sb.innerHTML='';FJS.forEach((o,k)=>{if(o.p!==p)return;const b=document.createElement('button');b.className='size'+(k===i?' on':'');b.textContent=fjSz(o);b.onclick=()=>go(k);sb.appendChild(b)});
+ const sb=$('sizes');sb.innerHTML='';m.S.forEach((o,k)=>{if(o.p!==p)return;const b=document.createElement('button');b.className='size'+(k===i?' on':'');b.textContent=mSz(o);b.onclick=()=>go(k);sb.appendChild(b)});
  $('desc').textContent=(lang==='th'?p.d_th:p.d_en)[0];
- $('kfacts').innerHTML=(lang==='th'?p.b_th:p.b_en).map(b=>'<span class="hl">'+b+'</span>').join('');
+ $('kfacts').innerHTML=mPills(s).map(b=>'<span class="hl">'+b+'</span>').join('');
  buildLines();markThumbs();$('hint').textContent=tf('hint')(6-total());renderInfo();}
-function fjInfo(){const s=FJS[cur],p=s.p,th=lang==='th';
- let h='<div class="card"><div class="ihero"><img src="assets/packs/fj/'+s.id+'-thumb.webp" alt=""><div><h4>'+(th?p.th:p.en)+'</h4><p>'+(th?p.en:p.th)+'</p><div class="badges">';
- FJS.forEach(o=>{if(o.p===p)h+='<span class="badge'+(o===s?' on':'')+'">'+fjSz(o)+'</span>'});
- h+='</div><div class="bubbles">'+(th?p.b_th:p.b_en).map(b=>'<span class="bubble">'+b+'</span>').join('')+'</div></div></div></div>';
+function mInfo(){const m=M(),s=m.S[cur],p=s.p,th=lang==='th',b=th?p.b_th:p.b_en;
+ let h='<div class="card"><div class="ihero"><img src="assets/packs/'+m.dir+'/'+s.id+'-thumb.webp" alt=""><div><h4>'+(th?p.th:p.en)+'</h4><p>'+(th?p.en:p.th)+'</p><div class="badges">';
+ m.S.forEach(o=>{if(o.p===p)h+='<span class="badge'+(o===s?' on':'')+'">'+mSz(o)+'</span>'});
+ h+='</div><div class="bubbles">'+(b.length?b:mPills(s)).map(x=>'<span class="bubble">'+x+'</span>').join('')+'</div></div></div></div>';
  h+='<div class="card idesc"><h3>'+tf('story')+' <span class="src">'+t('fromSite')+'</span></h3>'+(th?p.d_th:p.d_en).map(x=>'<p>'+x+'</p>').join('')+'</div>';
  h+='<div class="card"><h3>'+tf('hl')+' <span class="src">'+t('fromSite')+'</span></h3><dl class="facts">';
- (th?p.b_th:p.b_en).forEach(b=>h+='<dt>'+b+'</dt><dd>✓</dd>');
- h+='<dt>'+tf('range')+'</dt><dd>'+fjSub(s)+'</dd><dt>'+tf('category')+'</dt><dd>'+tf('catName')+'</dd><dt>'+tf('sizesL')+'</dt><dd>'+FJS.filter(o=>o.p===p).map(fjSz).join(' · ')+'</dd></dl></div>';
+ b.forEach(x=>h+='<dt>'+x+'</dt><dd>✓</dd>');
+ h+='<dt>'+tf('range')+'</dt><dd>'+mSub(s)+'</dd><dt>'+tf('category')+'</dt><dd>'+tf('catName')+'</dd><dt>'+tf('sizesL')+'</dt><dd>'+m.S.filter(o=>o.p===p).map(mSz).join(' · ')+'</dd></dl></div>';
  h+='<a class="vlink" href="'+(th?p.url_th:p.url_en)+'" target="_blank" rel="noopener">'+t('view')+' ↗</a><p class="fine">'+tf('verified')+'</p>';
  $('info').innerHTML=h}
-function setText(i){if(catKey==='fj')return fjText(i);const s=SKUS[i],pr=P(s);$('cnt').textContent=String(i+1).padStart(2,'0');$('tot').textContent=String(SKUS.length).padStart(2,'0');
+function setText(i){if(M())return mText(i);const s=SKUS[i],pr=P(s);$('cnt').textContent=String(i+1).padStart(2,'0');$('tot').textContent=String(SKUS.length).padStart(2,'0');
  $('sticker').textContent=(sz(s)+' · '+fmt(s)).toUpperCase();$('sticker').style.setProperty('--stk',s.stk);
  $('title').innerHTML=lang==='th'?pr.t_th:pr.t_en;$('official').textContent=nm(s);
  const sb=$('sizes');sb.innerHTML='';SKUS.forEach((o,k)=>{if(o.p!==s.p)return;const b=document.createElement('button');b.className='size'+(k===i?' on':'');b.textContent=sz(o);b.onclick=()=>go(k);sb.appendChild(b)});
@@ -498,7 +539,7 @@ function setText(i){if(catKey==='fj')return fjText(i);const s=SKUS[i],pr=P(s);$(
  if(s.lip){const mg=lang==='th'?'มก.':'mg';$('kfacts').innerHTML='<div class="kf"><b>112 '+mg+'</b><span>'+t('lip')[0]+'</span></div><div class="kf"><b>840 '+mg+'</b><span>'+t('lip')[2]+'</span></div><div class="kf"><b>'+t('high')+'</b><span>'+t('lip')[1]+'</span></div>'}else $('kfacts').innerHTML='<div class="kf"><b>'+s.kcal+' kcal</b><span>'+t('energy')+' · '+(lang==='th'?s.basis_th:s.basis_en.replace(/ \(.*\)/,''))+'</span></div><div class="kf"><b>'+s.k+' '+(lang==='th'?'มก.':'mg')+'</b><span>'+t('potassium')+' · '+(lang==='th'?s.basis_th:s.basis_en.replace(/ \(.*\)/,''))+'</span></div>';
  markThumbs();$('hint').textContent=t('hint')(6-total());renderInfo();}
 function gdaCell(l,v,u){return '<div><span class="l">'+l+'</span><b>'+v[0]+'</b><span class="u">'+u+'</span><span class="p">*'+v[1]+'%</span></div>'}
-function renderInfo(){if(catKey==='fj')return fjInfo();const s=SKUS[cur],pr=P(s),g=s.gda,L=t('gdaL'),U=t('gdaU');
+function renderInfo(){if(M())return mInfo();const s=SKUS[cur],pr=P(s),g=s.gda,L=t('gdaL'),U=t('gdaU');
  let h='<div class="card"><div class="ihero"><img src="assets/packs/'+s.id+'-thumb.png" alt=""><div><h4>'+nm(s)+'</h4><p>'+(lang==='th'?pr.en:pr.th)+'</p><div class="badges">';
  SKUS.forEach(o=>{if(o.p===s.p)h+='<span class="badge'+(o===s?' on':'')+'">'+sz(o)+' '+fmt(o)+'</span>'});
  h+='</div><div class="bubbles">'+pr.bubbles.map(b=>'<span class="bubble">'+b+'</span>').join('')+'</div></div></div></div>';
@@ -512,10 +553,10 @@ function renderInfo(){if(catKey==='fj')return fjInfo();const s=SKUS[cur],pr=P(s)
  h+='<a class="vlink" href="'+url(s)+'" target="_blank" rel="noopener">'+t('view')+' ↗</a><p class="fine">'+t('verified')+'</p>';
  $('info').innerHTML=h}
 function applyBg(i){const b=L()[i].bg;document.body.style.background=b;document.documentElement.style.setProperty('--bg',b)}
-function fjStep(d){const v=fjVisible();const k=v.indexOf(FJS[cur].p);const n=v[((k<0?0:k)+d+v.length)%v.length];go(n.first)}
+function mStep(d){const m=M(),v=mVisible(m);const k=v.indexOf(m.S[cur].p);const n=v[((k<0?0:k)+d+v.length)%v.length];go(n.first)}
 function go(i){i=(i+L().length)%L().length;if(i===cur||busy)return;busy=true;applyBg(i);const st=$('stage');$('left').classList.add('swap');st.classList.remove('in');st.classList.add('out');
  setTimeout(()=>{cur=i;setStage(i);setText(i);setUrl();$('left').classList.remove('swap');st.classList.remove('out');st.classList.add('pre');void st.offsetWidth;st.classList.remove('pre');st.classList.add('in');setTimeout(()=>busy=false,500)},430)}
-$('prev').onclick=()=>catKey==='fj'?fjStep(-1):go(cur-1);$('next').onclick=()=>catKey==='fj'?fjStep(1):go(cur+1);
+$('prev').onclick=()=>M()?mStep(-1):go(cur-1);$('next').onclick=()=>M()?mStep(1):go(cur+1);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight')$('next').onclick();if(e.key==='ArrowLeft')$('prev').onclick();if(e.key==='Escape'){closeAll();closeModal()}});
 const layers=[...document.querySelectorAll('.layer')];let mx=0,my=0,tx=0,ty=0;
 document.addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
@@ -526,7 +567,7 @@ function toast(x){const el=$('toast');el.textContent=x;el.classList.add('show');
 function add(id,q){const room=6-total();if(room<=0){toast(t('full'));return 0}q=Math.min(q,room);const it=box.find(b=>b.id===id);if(it)it.q+=q;else box.push({id,q});save();return q}
 $('addBtn').onclick=()=>{const s=L()[cur];const q=add(s.id,qty);if(q){toast(t('added')(q,ITEM[s.id].short()));const b=$('openBox');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}};
 function save(){localStorage.setItem('mpsBox2',JSON.stringify(box));render()}
-function render(){const n=total();$('boxN').textContent=n;$('fill').textContent=n+' / 6 '+t('packs');$('hint').textContent=(catKey==='fj'?tf('hint'):t('hint'))(6-n);
+function render(){const n=total();$('boxN').textContent=n;$('fill').textContent=n+' / 6 '+t('packs');$('hint').textContent=(M()?tf('hint'):t('hint'))(6-n);
  const crate=$('crate');crate.innerHTML='';const flat=[];box.forEach(b=>{for(let k=0;k<b.q;k++)flat.push(b.id)});
  for(let k=0;k<6;k++){const d=document.createElement('div');d.className='slot'+(flat[k]===undefined?' empty':'');if(flat[k]!==undefined)d.innerHTML='<img src="'+ITEM[flat[k]].thumb+'" alt="">';crate.appendChild(d)}
  const it=$('items');it.innerHTML=box.length?'':'<div class="empty-msg">'+t('empty')+'</div>';
@@ -547,21 +588,24 @@ $('flip').onclick=()=>{$('gift').classList.toggle('opened');flipLbl()};
 function closeModal(){$('modal').classList.remove('show')}
 $('mx').onclick=closeModal;$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 function applyLang(){document.documentElement.lang=lang;localStorage.setItem('mpsLang',lang);$('lEN').classList.toggle('on',lang==='en');$('lTH').classList.toggle('on',lang==='th');
- document.querySelectorAll('[data-i]').forEach(e=>e.textContent=(catKey==='fj'&&e.dataset.i==='details')?tf('details'):t(e.dataset.i));$('crumb').innerHTML=catKey==='fj'?tf('crumb'):t('crumb');$('mock').textContent=t('mock');msg.placeholder=t('placeholder');
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=(M()&&e.dataset.i==='details')?tf('details'):t(e.dataset.i));$('crumb').innerHTML=M()?tf('crumb'):t('crumb');$('mock').textContent=t('mock');msg.placeholder=t('placeholder');
  const saved=localStorage.getItem('mpsNote');if(saved==null&&(!msg.value||msg.value===T.en.defNote||msg.value===T.th.defNote))msg.value=t('defNote');
- document.title=catKey==='fj'?tf('title'):(lang==='th'?'มาลี น้ำมะพร้าว — ม็อกอัปโชว์เคสสินค้า':'Malee Coconut Water — Product Showcase Mockup');
+ document.title=M()?tf('title'):(lang==='th'?'มาลี น้ำมะพร้าว — ม็อกอัปโชว์เคสสินค้า':'Malee Coconut Water — Product Showcase Mockup');
  buildCats();buildThumbs();setText(cur);render();upd();flipLbl()}
 $('lEN').onclick=()=>{lang='en';applyLang()};$('lTH').onclick=()=>{lang='th';applyLang()};
 const qs=new URLSearchParams(location.search);if(qs.get('lang'))lang=qs.get('lang')==='th'?'th':'en';
 const qcat=(qs.get('category')||location.hash.slice(1)||'').toLowerCase();
-if(qcat==='fruit-juice'||qcat==='fruit'){catKey='fj';document.body.classList.add('fj');const ln=qs.get('line');if(ln&&LINES.some(l=>l.k==='malee-'+ln||l.k===ln))fjLine=ln.startsWith('malee-')?ln:'malee-'+ln;
- const fl=qs.get('flavor'),zs=+qs.get('size');let k=FJS.findIndex(s=>fl&&s.p.slug===fl&&(!zs||s.ml===zs));if(k<0)k=FJS.findIndex(s=>fl&&s.p.slug.includes(fl));if(k<0&&qs.get('sku'))k=Math.min(FJS.length-1,Math.max(0,+qs.get('sku')-1));
- if(k<0){const v=fjVisible();k=v.includes(FJS[fjCur].p)?fjCur:v[0].first}cur=fjCur=k;}
+const QM={'fruit-juice':'fj','fruit':'fj','canned-fruit':'cf','canned':'cf'}[qcat];
+if(QM){catKey=QM;const m=MC[QM];document.body.classList.add('fj');if(QM==='cf')document.body.classList.add('cf');
+ const ln=(qs.get('line')||'').toLowerCase(),nz=x=>x.replace(/^malee-(?=premium|signature|tropical)/,'').replace(/-/g,'');if(ln){const hit=m.LINES.find(l=>l.k===ln||nz(l.k)===nz(ln));if(hit)m.line=hit.k}
+ const fl=qs.get('flavor'),zs=+qs.get('size'),zOf=s=>s.fj?s.ml:s.oz;let k=m.S.findIndex(s=>fl&&s.p.slug===fl&&(!zs||zOf(s)===zs));if(k<0)k=m.S.findIndex(s=>fl&&s.p.slug===fl);
+ if(k<0)k=m.S.findIndex(s=>fl&&s.p.slug.includes(fl)&&(!zs||zOf(s)===zs)&&mVisible(m).includes(s.p));if(k<0)k=m.S.findIndex(s=>fl&&s.p.slug.includes(fl));if(k<0&&qs.get('sku'))k=Math.min(m.S.length-1,Math.max(0,+qs.get('sku')-1));
+ if(k<0){const v=mVisible(m);k=v.includes(m.S[m.cur].p)?m.cur:v[0].first}else if(!mVisible(m).includes(m.S[k].p))m.line='all';cur=m.cur=k;}
 else cur=cocoCur=Math.min(SKUS.length-1,Math.max(0,(+qs.get('sku')||1)-1));
-window.addEventListener('hashchange',()=>{const hsh=location.hash.slice(1);if(hsh==='fruit-juice'&&catKey!=='fj')switchCat('fj');if(hsh==='coconut-water'&&catKey!=='coco')switchCat('coco')});
+window.addEventListener('hashchange',()=>{const k={'fruit-juice':'fj','coconut-water':'coco','canned-fruit':'cf'}[location.hash.slice(1)];if(k&&k!==catKey)switchCat(k)});
 msg.value=localStorage.getItem('mpsNote')??'';
 applyBg(cur);setStage(cur);applyLang();
-if(qs.get('demo')==='1'&&!box.length){box=catKey==='fj'?[{id:'malee-premium-orange-juice-1000ml',q:2},{id:'coco-liposos-pet-bottle',q:1},{id:'malee-premium-pomegranate-mixed-with-fruit-juice-200ml',q:1},{id:'malee-tropical-20-lychee-juice-180ml',q:1},{id:'coco-100-pet-bottle',q:1}]:[{id:SKUS[0].id,q:2},{id:SKUS[5].id,q:2},{id:SKUS[3].id,q:1},{id:SKUS[2].id,q:1}];save()}
+if(qs.get('demo')==='1'&&!box.length){box=catKey==='cf'?[{id:'malee-longan-in-heavy-syrup-20oz',q:1},{id:'malee-rambutan-with-pineapple-in-heavy-syrup-8_25oz',q:1},{id:'farmer-lychee-in-heavy-syrup-20oz',q:1},{id:'malee-lychee-in-heavy-syrup-6oz',q:1},{id:'malee-premium-orange-juice-1000ml',q:1},{id:'coco-100-pet-bottle',q:1}]:catKey==='fj'?[{id:'malee-premium-orange-juice-1000ml',q:2},{id:'coco-liposos-pet-bottle',q:1},{id:'malee-premium-pomegranate-mixed-with-fruit-juice-200ml',q:1},{id:'malee-tropical-20-lychee-juice-180ml',q:1},{id:'coco-100-pet-bottle',q:1}]:[{id:SKUS[0].id,q:2},{id:SKUS[5].id,q:2},{id:SKUS[3].id,q:1},{id:SKUS[2].id,q:1}];save()}
 if(qs.get('open')==='info')openD('info');
 if(qs.get('open')==='box'){openD('box');if(qs.get('card')==='open'){$('gift').classList.add('opened');flipLbl()}}
 </script>

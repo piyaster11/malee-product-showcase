@@ -1,5 +1,7 @@
 // Malee Coco showcase - multi-threaded SDF raymarcher (C++17, std::thread)
 // v2: + Fruit Juice families (citrus / ruby / grape / orchard / tropical) with tinted juice, fruit & slice SDFs.
+// v3: + Canned Fruit families (longan / lychee / rambutan / fruit cocktail / toddy palm / water chestnut / rambutan+pineapple):
+//     clear syrup splashes, cylindrical can proxy, longan/rambutan(hair)/pineapple-chunk/cocktail-cube/toddy-palm/water-chestnut SDFs.
 // Renders transparent RGBA layers: back (z<0), front (z>0) and a backdrop drop-shadow layer.
 #include <cmath>
 #include <cstdio>
@@ -11,6 +13,7 @@
 #include <random>
 #include <string>
 #include <algorithm>
+#include <functional>
 
 struct V{double x,y,z; V(double a=0,double b=0,double c=0):x(a),y(b),z(c){}};
 static inline V operator+(V a,V b){return V(a.x+b.x,a.y+b.y,a.z+b.z);} 
@@ -41,7 +44,8 @@ static double fbm(V p){double s=0,a=0.5;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*
 enum Kind{SPHERE,CAPSULE,COCO,RBOX,LEAF,PACK,POOL,FRUIT,DISK};
 enum Mat{M_WATER,M_COCO,M_MEAT,M_ICE,M_LEAF,M_PACK,M_JUICE,M_FRUIT,M_SLICE};
 static V JUICE(1,1,1); static double JOPAC=0.3; // fruit-juice tint (linear) + base opacity
-static Mat LIQ=M_WATER; // liquid material used by splash helpers
+static Mat LIQ=M_WATER;
+static bool CANP=false; // canned fruit: pack proxy is a cylinder (radius b.x, half-height b.y) // liquid material used by splash helpers
 struct M3{V r0,r1,r2;}; // rows
 static M3 rotEuler(double ax,double ay,double az){double cx=cos(ax),sx=sin(ax),cy=cos(ay),sy=sin(ay),cz=cos(az),sz=sin(az);
  // R = Rz*Ry*Rx ; we store inverse (transpose) rows for world->local
@@ -80,10 +84,13 @@ static double sdObj(const Obj&o,V p){
    if(o.ft==4||o.ft==8){double rr=(q.x*q.x+q.z*q.z)/(o.r*o.r*0.09); d+=0.10*o.r*std::exp(-rr)*(q.y>0?1:0.6);} // apple/tomato stem dimple
    if(o.ft==2){double ty=clamp01((q.y/o.r+1)*0.5); d=(len(V(sq.x/(0.55+0.55*ty),sq.y,sq.z/(0.55+0.55*ty)))-o.r)*mb*0.62;} // strawberry taper
    if(o.ft==5){double bmp=std::sin(q.x/o.r*22+o.seed)*std::sin(q.y/o.r*22)*std::sin(q.z/o.r*22+1.3); d-=0.022*o.r*std::fabs(bmp); d*=0.8;}
+   if(o.ft==19){double rr=(q.x*q.x+q.z*q.z)/(o.r*o.r*0.035); if(q.y>0) d-=0.16*o.r*std::exp(-rr);} // water chestnut sprout tip
+   if(o.ft==11){d-=0.006*o.r*fbm(q*(30.0/o.r));} // longan shell grain
    return d;}
  case DISK:{V q=toLocal(o.R,p-o.c); double dr=std::sqrt(q.x*q.x+q.z*q.z)-o.r, dy=std::fabs(q.y)-o.b.y; double rr=0.012;
    dr+=rr; dy+=rr; return std::min(std::max(dr,dy),0.0)+len(V(std::max(dr,0.0),std::max(dy,0.0),0))-rr;}
- case PACK:{V q=p-o.c;V d(std::fabs(q.x)-o.b.x,std::fabs(q.y)-o.b.y,std::fabs(q.z)-o.b.z);V mx(std::max(d.x,0.0),std::max(d.y,0.0),std::max(d.z,0.0));return len(mx)+std::min(std::max(d.x,std::max(d.y,d.z)),0.0)-o.r;}
+ case PACK:{if(CANP){V q=p-o.c; double dr=std::sqrt(q.x*q.x+q.z*q.z)-o.b.x, dy=std::fabs(q.y)-o.b.y; return std::min(std::max(dr,dy),0.0)+len(V(std::max(dr,0.0),std::max(dy,0.0),0))-o.r;}
+   V q=p-o.c;V d(std::fabs(q.x)-o.b.x,std::fabs(q.y)-o.b.y,std::fabs(q.z)-o.b.z);V mx(std::max(d.x,0.0),std::max(d.y,0.0),std::max(d.z,0.0));return len(mx)+std::min(std::max(d.x,std::max(d.y,d.z)),0.0)-o.r;}
  }
  return 1e9;}
 
@@ -173,9 +180,20 @@ static void shade(V p,V rd,int id,const std::vector<int>&L,int mask,V&col,double
     case 8:{gloss=130;spec=0.85;break;} // tomato
     case 9:{gloss=150;spec=1.0;wrap=0.7;break;} // pomegranate aril
     case 10:{double bl=0.4+0.4*fbm(q*14.0); base=mixv(base,srgb(0.55,0.62,0.8),bl*0.45); gloss=50;spec=0.35;break;} // blueberry
+    case 11:{double sp=fbm(q*(16.0/o.r)+V(o.seed,0,0)); double dots=std::pow(clamp01(vnoise(q*(48.0/o.r))-0.62)*2.6,2); base=base*(0.78+0.3*sp)*(1-0.35*dots); gloss=28;spec=0.22;break;} // longan shell
+    case 13:{double sp=fbm(q*(10.0/o.r)+V(o.seed,0,0)); base=mixv(base,srgb(0.98,0.42,0.12),sp*0.35); base=base*(0.85+0.2*vnoise(q*(40.0/o.r))); gloss=55;spec=0.4;break;} // rambutan shell
+    case 14:{double t=clamp01(dot(p-o.c,o.b-o.c)/dot(o.b-o.c,o.b-o.c)); base=mixv(o.col,srgb(0.62,0.78,0.18),std::pow(t,2.2)*0.85); gloss=60;spec=0.45;wrap=0.4;break;} // rambutan hair (red -> green tip)
+    case 15:{double sc=len(o.b)+1e-6; double fib=fbm(V(q.x*26/sc,q.y*3/sc,q.z*26/sc)+V(o.seed,0,0)); base=base*(0.82+0.3*fib); gloss=120;spec=0.8;wrap=0.6;break;} // pineapple chunk
+    case 16:{double sc=len(o.b)+1e-6; base=base*(0.9+0.15*fbm(q*(10/sc))); gloss=130;spec=0.85;wrap=0.7;break;} // fruit cocktail cube
+    case 17:{base=base*(0.93+0.1*fbm(q*(6.0/o.r))); gloss=170;spec=1.05;wrap=0.85;break;} // toddy palm flesh (translucent jelly)
+    case 18:{double sp=fbm(q*(9.0/o.r)); base=base*(0.8+0.4*sp); if(q.y>o.r*0.62) base=mixv(base,srgb(0.55,0.42,0.18),0.75); gloss=75;spec=0.55;break;} // toddy palm husk
+    case 19:{double ring=std::pow(clamp01(std::fabs(std::sin(q.y/o.r*16.0+0.4*fbm(q*(5.0/o.r))))-0.9)*10,2); base=mixv(base*(0.85+0.25*fbm(q*(14.0/o.r))),srgb(0.62,0.48,0.32),ring*0.7); gloss=60;spec=0.45;break;} // water chestnut skin
+    case 20:{base=base*(0.9+0.12*fbm(q*(22.0/o.r))); gloss=45;spec=0.3;wrap=0.5;break;} // peeled water chestnut
    }
    col=lit(base,gloss,spec,wrap);
    if(o.ft==9||o.ft==6){col=col+o.col*0.25; alpha=0.93;}
+   if(o.ft==15||o.ft==16){col=col+o.col*0.22; alpha=0.96;}
+   if(o.ft==17){col=col+o.col*0.30; alpha=0.88;}
    break;}
  case M_SLICE:{V q=toLocal(o.R,p-o.c); double rr=std::sqrt(q.x*q.x+q.z*q.z)/o.r; double face=std::fabs(dot(n,toWorld(o.R,V(0,1,0))));
    V base; double gloss=110,spec=0.7,wrap=0.5;
@@ -299,11 +317,74 @@ void buildFruit(int fam,int var){objs.clear(); rng.seed(9000+fam*131+var*17); do
  droplets(22,1,0.3,1.5);
 }
 
+// ---------------- canned fruit scenes ----------------
+void addChunk(int ft,V c,V hb,double rr,V colr,double ax,double ay,double az,int layer){Obj o{RBOX,M_FRUIT,c,hb,rr,0,rotEuler(ax,ay,az),len(hb)+rr+0.03,layer,rnd(0,6)};o.col=colr;o.ft=ft;objs.push_back(o);}
+void addRambutan(V c,double r,int layer,double ax,double ay){V red=srgb(0.80,0.06,0.06); addFruit(13,c,r,V(1,1.06,1),red,ax,ay,0,layer);
+ int n=64; double ga=M_PI*(3-std::sqrt(5.0));
+ for(int i=0;i<n;i++){double y=1-2*(i+0.5)/n, rr=std::sqrt(1-y*y), th=ga*i; V d(std::cos(th)*rr,y,std::sin(th)*rr);
+  if(d.z<-0.35) continue; // hidden side
+  V base=c+V(d.x,d.y*1.06,d.z)*(r*0.93); V tg=nrm(cross(d,V(0.3,0.9,0.2))); V tip=base+nrm(d+tg*rnd(0.35,0.7))*(r*rnd(0.32,0.46));
+  Obj h{CAPSULE,M_FRUIT,base,tip,r*0.07,r*0.022,rotEuler(0,0,0),len(tip-base)+r*0.08+0.02,layer,0}; h.col=srgb(0.86,0.08,0.08); h.ft=14; objs.push_back(h);} }
+void scatterPieces(int n,int layer,double zmin,double zmax,std::function<void(V,double)> put){int tries=0; while(n>0&&tries<600){tries++; V c(rnd(-2.0,2.0),rnd(-1.9,1.9),rnd(zmin,zmax)); double r=rnd(0.07,0.12);
+ if(layer==1&&!frontOK(c,r)) continue; if(layer==0&&std::fabs(c.x)<PW*0.95&&std::fabs(c.y-PCY)<PH*0.95) continue; put(c,r); n--;}}
+void buildCanned(int fam,int var){objs.clear(); rng.seed(17000+fam*157+var*29); double s=var?-1:1; double bottom=PCY-PH; LIQ=M_JUICE; CANP=true;
+ Obj pk{PACK,M_PACK,V(0,PCY,0),V(PW*0.97,PH*0.98,PW),0.05,0,M3{},std::max(PW,PH)*1.5,2,0}; objs.push_back(pk);
+ V tan=srgb(0.72,0.53,0.30), pearl=srgb(0.97,0.95,0.90), ruby=srgb(0.80,0.10,0.18), pine=srgb(1.0,0.76,0.12), cherry=srgb(0.86,0.04,0.10), peach=srgb(1.0,0.62,0.18), pear=srgb(0.97,0.92,0.70), grn=srgb(0.55,0.80,0.25), toddy=srgb(0.95,0.93,0.86), husk=srgb(0.10,0.06,0.09), wch=srgb(0.26,0.10,0.17), wfl=srgb(0.97,0.95,0.88);
+ switch(fam){
+  case 1: JUICE=srgb(0.98,0.68,0.22); JOPAC=0.40; break;
+  case 2: JUICE=srgb(1.0,0.62,0.70); JOPAC=0.38; break;
+  case 3: JUICE=srgb(1.0,0.58,0.52); JOPAC=0.38; break;
+  case 7: JUICE=srgb(1.0,0.70,0.30); JOPAC=0.40; break;
+  case 4: JUICE=srgb(1.0,0.70,0.34); JOPAC=0.38; break;
+  case 5: JUICE=srgb(0.90,0.86,0.58); JOPAC=0.36; break;
+  default: JUICE=srgb(0.78,0.70,0.94); JOPAC=0.36; break; }
+ // hero anchor points (relative to the can so wide/squat cans are framed, not covered)
+ double ax=PW*0.55+0.62, by=PCY+PH*0.62;
+ V A(-ax*s,by,-1.25), B((PW*0.5+0.7)*s,PCY-PH*0.42,-1.0), C((PW*0.45+0.55)*s,PCY+PH+0.15,-1.55), D(-(PW*0.5+0.75)*s,PCY-PH*0.55,-1.4);
+ // BACK LAYER: syrup ribbons + crown
+ swoosh(V(-1.8*s,-1.3,-0.5),V(-0.2*s,PCY+PH+0.5,-0.9),V(1.7*s,0.45,-0.6),0.07,0.16,70,0);
+ swoosh(V(1.8*s,-0.5,-0.4),V(0.3*s,-0.1,-1.0),V(-1.3*s,PCY+PH+0.3,-0.7),0.04,0.10,50,0);
+ crown(bottom+0.05,PW*1.18,PW*0.75,18,0,0.8);
+ auto leaves=[&](int n){for(int i=0;i<n;i++){double a=-0.2+0.5*i; addLeaf(V((PW*0.4+0.2)*s*(i%2?-1:1),PCY+PH*0.3+0.4*i,-1.6-0.1*i),rnd(1.1,1.5),rnd(0.18,0.24),rnd(0.12,0.3),1.25+rnd(-0.25,0.25),rnd(-0.3,0.3)+(i%2?M_PI:0),0.9+a*(i%2?-1:1),0);} };
+ auto chunk=[&](V c,double r,int layer){addChunk(15,c,V(r*0.75,r*0.6,r*0.55),r*0.12,pine,rnd(-0.8,0.8),rnd(0,3),rnd(-0.8,0.8),layer);};
+ auto cube=[&](V c,double r,int layer){int k=(int)rnd(0,4); V cc=k==0?peach:(k==1?pear:(k==2?pine:grn)); addChunk(16,c,V(r*0.62,r*0.62,r*0.62),r*0.14,cc,rnd(0,3),rnd(0,3),rnd(0,3),layer);};
+ switch(fam){
+  case 1: addFruit(11,A,0.56,V(1,0.97,1),tan,0.3,0.2,0.1,0); addFruit(6,B,0.46,V(1,1.0,1),pearl,0,0,0,0); addFruit(11,C,0.38,V(1,0.97,1),tan,0.5,0,0.3,0); cluster(11,D,3,0.30,tan,0,0.25);
+          scatterPieces(5,0,-1.3,-0.4,[&](V c,double r){addFruit(6,c,r*1.15,V(1,1,1),pearl,0,0,0,0);}); leaves(2); break;
+  case 2: addFruit(5,A,0.54,V(1,1.08,1),ruby,0.3,0,0.2,0); addFruit(6,B,0.46,V(1,1.1,1),pearl,0,0,0,0); addFruit(5,C,0.38,V(1,1.08,1),ruby,0.1,0.4,0.6,0); addFruit(5,D,0.34,V(1,1.08,1),ruby,0.6,0.2,0.1,0);
+          scatterPieces(5,0,-1.3,-0.4,[&](V c,double r){addFruit(6,c,r*1.15,V(1,1.1,1),pearl,0,0,0,0);}); leaves(2); break;
+  case 3: addRambutan(A,0.50,0,0.3,0.2); addFruit(6,B,0.46,V(1,1.1,1),pearl,0,0,0,0); addRambutan(C,0.36,0,0.1,0.4); addRambutan(D,0.32,0,0.5,0.1);
+          scatterPieces(5,0,-1.3,-0.4,[&](V c,double r){addFruit(6,c,r*1.15,V(1,1.1,1),pearl,0,0,0,0);}); leaves(2); break;
+  case 7: addRambutan(A,0.50,0,0.3,0.2); chunk(B,0.42,0); chunk(B+V(0.25*s,0.38,-0.2),0.30,0); addFruit(6,C,0.36,V(1,1.1,1),pearl,0,0,0,0); addRambutan(D,0.32,0,0.5,0.1);
+          scatterPieces(9,0,-1.3,-0.4,[&](V c,double r){chunk(c,r*1.5,0);}); leaves(2); break;
+  case 4: for(int i=0;i<5;i++) cube(A+V(rnd(-0.35,0.35),rnd(-0.35,0.35),rnd(-0.2,0.2)),0.26,0); addFruit(8,B,0.30,V(1,0.92,1),cherry,0.2,0,0.3,0); addFruit(8,B+V(0.3*s,0.35,-0.2),0.24,V(1,0.92,1),cherry,0.1,0,-0.2,0);
+          addFruit(6,C,0.34,V(1,1,1),pearl,0,0,0,0); addFruit(17,D,0.36,V(1,0.8,0.9),toddy,0.3,0.4,0.2,0);
+          scatterPieces(12,0,-1.3,-0.4,[&](V c,double r){cube(c,r*1.6,0);}); leaves(1); break;
+  case 5: addFruit(18,A,0.56,V(1,0.95,1),husk,0.25,0,0.15,0); addFruit(17,B,0.46,V(1,0.78,0.9),toddy,0.2,0.5,0.3,0); addFruit(17,C,0.36,V(1,0.78,0.9),toddy,0.6,0.1,-0.3,0); addFruit(17,D,0.34,V(1,0.78,0.9),toddy,-0.3,0.8,0.2,0);
+          scatterPieces(6,0,-1.3,-0.4,[&](V c,double r){addFruit(17,c,r*1.4,V(1,0.8,0.9),toddy,rnd(0,3),rnd(0,3),0,0);}); leaves(3); break;
+  default: addFruit(19,A,0.52,V(1,0.62,1),wch,0.25,0,0.2,0); addFruit(20,B,0.44,V(1,0.66,1),wfl,0.3,0.2,-0.2,0); addFruit(19,C,0.36,V(1,0.62,1),wch,0.5,0.3,-0.3,0); addFruit(20,D,0.32,V(1,0.66,1),wfl,-0.2,0.4,0.3,0);
+          scatterPieces(7,0,-1.3,-0.4,[&](V c,double r){addFruit(20,c,r*1.3,V(1,0.66,1),wfl,rnd(0,3),0,rnd(0,3),0);}); leaves(2); break; }
+ droplets(24,0,-1.2,-0.2);
+ // FRONT LAYER (kept clear of the label)
+ crown(bottom+0.05,PW*1.18,PW*0.75,18,1,0.55);
+ V fl=V(-(PW+0.55)*s,bottom+0.38,0.8), fr=V((PW+0.42)*s,bottom+0.12,1.0);
+ switch(fam){
+  case 1: addFruit(6,fl,0.32,V(1,1,1),pearl,0,0,0,1); addFruit(11,fr,0.30,V(1,0.97,1),tan,0.2,0.3,0,1); break;
+  case 2: addFruit(6,fl,0.32,V(1,1.1,1),pearl,0,0,0,1); addFruit(5,fr,0.30,V(1,1.08,1),ruby,0.2,0.3,0.1,1); break;
+  case 3: addRambutan(fl,0.29,1,0.2,0.3); addFruit(6,fr,0.28,V(1,1.1,1),pearl,0,0,0,1); break;
+  case 7: addRambutan(fl,0.29,1,0.2,0.3); chunk(fr,0.30,1); chunk(fr+V(-0.42*s,-0.12,0.15),0.22,1); break;
+  case 4: cube(fl,0.24,1); cube(fl+V(0.25*s,-0.25,0.2),0.2,1); addFruit(8,fr,0.22,V(1,0.92,1),cherry,0.2,0,0.3,1); cube(fr+V(-0.4*s,-0.1,0.1),0.18,1); break;
+  case 5: addFruit(17,fl,0.32,V(1,0.78,0.9),toddy,0.3,0.4,0.2,1); addFruit(17,fr,0.27,V(1,0.78,0.9),toddy,-0.2,0.7,0.1,1); break;
+  default: addFruit(20,fl,0.31,V(1,0.66,1),wfl,0.3,0.2,0.1,1); addFruit(19,fr,0.29,V(1,0.62,1),wch,0.2,0.4,0,1); break; }
+ swoosh(V(-1.9*s,bottom-0.1,0.5),V(0,bottom-0.25,1.2),V(1.8*s,bottom+0.25,0.6),0.05,0.09,60,1);
+ droplets(22,1,0.3,1.5);
+}
+
 int main(int argc,char**argv){
- if(argc<8){fprintf(stderr,"usage: renderer sku|variant mode(back|front|shadow) out.rgba W packAspect packHeightWorld packCenterY [fruitFamily 1-5]\n");return 1;}
+ if(argc<8){fprintf(stderr,"usage: renderer sku|variant mode(back|front|shadow) out.rgba W packAspect packHeightWorld packCenterY [family: 1-5 fruit juice | 11-17 canned fruit]\n");return 1;}
  int sku=atoi(argv[1]); std::string mode=argv[2]; std::string out=argv[3]; W=H=atoi(argv[4]);
  double aspect=atof(argv[5]); double phw=atof(argv[6]); PCY=atof(argv[7]); PH=phw/2; PW=PH*aspect; PD=PW*0.8;
- int fam=argc>8?atoi(argv[8]):0; if(fam>0) buildFruit(fam,sku); else buildScene(sku);
+ int fam=argc>8?atoi(argv[8]):0; if(fam>10) buildCanned(fam-10,sku); else if(fam>0) buildFruit(fam,sku); else buildScene(sku);
  int mask = mode=="back"?1:(mode=="front"?2:3);
  std::vector<float> img(W*H*4,0.f);
  std::atomic<int> row(0); int nt=std::max(1u,std::thread::hardware_concurrency());
