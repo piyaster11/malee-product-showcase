@@ -1,8 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="gate-locked">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Password gate runs before first paint. MALEE_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
+<script>
+var MALEE_GATE_HASH='c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db';
+var MALEE_GATE_KEY='mps-gate:'+MALEE_GATE_HASH;
+try{if(sessionStorage.getItem(MALEE_GATE_KEY)==='1'){document.documentElement.classList.remove('gate-locked');document.documentElement.classList.add('gate-open')}}catch(e){}
+</script>
 <title>Malee Coconut Water — Product Showcase Mockup</title>
 <meta name="description" content="Concept mockup of Malee Thailand product categories (Coconut Water, Fruit Juice, Canned Fruit) with official product information from malee.co.th.">
 <style>
@@ -236,9 +242,78 @@ html[lang=en] body.cf h1{font-size:clamp(52px,6.4vw,104px)}
  .toast{top:110px}
  .mock{display:none}
 }
+/* PASSWORD GATE — hidden before first paint via html.gate-locked */
+html.gate-locked #showcase{display:none!important}
+html.gate-locked{background:var(--cream);overscroll-behavior:none}
+html.gate-locked body{overflow:hidden;background:var(--cream)!important}
+html.gate-open:not(.gate-reveal) #gate{display:none!important}
+#gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;align-items:safe center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));overflow:auto;background:radial-gradient(1100px 520px at 50% -140px,rgba(184,233,134,.95),rgba(184,233,134,0) 70%),var(--cream);min-height:100dvh}
+html.gate-reveal #gate{pointer-events:none;animation:gate-out .4s ease forwards}
+@keyframes gate-out{to{opacity:0;visibility:hidden}}
+.gate-card{width:min(420px,100%);margin:auto;background:#fff;border:3px solid var(--navy);border-radius:28px;box-shadow:7px 7px 0 var(--navy);padding:32px 28px 24px;text-align:center}
+.gate-brand{display:flex;justify-content:center}
+#gate .logo{display:inline-block;font-size:34px}
+.gate-kicker{margin-top:16px;font-family:Antonio,Outfit,sans-serif;font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;opacity:.62}
+#gate-title{margin-top:4px;font-family:Antonio,Mali,sans-serif;font-weight:700;font-size:clamp(30px,8vw,40px);line-height:1;letter-spacing:-.4px;text-transform:uppercase}
+.gate-sub{margin-top:8px;font-size:15px;line-height:1.45;font-weight:500;opacity:.72}
+.gate-label{display:block;margin-top:20px;text-align:left;font-size:13px;font-weight:800}
+.gate-field{position:relative;margin-top:6px;border:2.5px solid var(--navy);border-radius:16px;background:var(--cream);text-align:left}
+.gate-field:focus-within{box-shadow:0 0 0 4px rgba(14,33,72,.12)}
+.gate-field.is-error{border-color:var(--red);background:#fff6f5}
+#gate-pass{display:block;width:100%;height:52px;border:0;background:transparent;color:var(--navy);font:600 16px/52px Outfit,Mali,system-ui,sans-serif;padding:0 50px 0 16px;border-radius:14px;outline:none}
+#gate-pass::placeholder{color:rgba(14,33,72,.4);font-weight:500}
+#gate-pass:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--cream) inset;-webkit-text-fill-color:var(--navy)}
+.gate-field.is-error #gate-pass:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff6f5 inset}
+#gate-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--navy)}
+#gate-toggle:hover{background:rgba(14,33,72,.06)}
+#gate-toggle svg{width:22px;height:22px;display:block}
+#gate-toggle .eye-off{display:none}
+#gate-toggle.is-shown .eye{display:none}
+#gate-toggle.is-shown .eye-off{display:block}
+.gate-error{min-height:1.35em;margin:8px 2px 0;text-align:left;font-size:14px;font-weight:700;line-height:1.35;color:var(--red)}
+#gate-submit{width:100%;margin-top:8px;height:52px;border-radius:999px;background:var(--navy);color:#fff;font-weight:800;font-size:16px;box-shadow:4px 4px 0 rgba(14,33,72,.22);transition:transform .15s,box-shadow .15s}
+#gate-submit:hover{transform:translateY(-2px)}
+#gate-submit:active{transform:translateY(0)}
+#gate-submit:disabled{opacity:.55;cursor:progress;transform:none}
+#gate-submit:focus-visible,#gate-toggle:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.gate-note{margin-top:12px;font-size:12.5px;font-weight:600;opacity:.55}
+.gate-card.is-shaking{animation:gate-shake .4s ease}
+@keyframes gate-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:480px){
+ .gate-card{padding:26px 18px 20px;border-radius:22px;box-shadow:5px 5px 0 var(--navy)}
+}
+@media (prefers-reduced-motion:reduce){
+ html.gate-reveal #gate{animation:none;display:none!important}
+ .gate-card.is-shaking{animation:none}
+ #gate-submit{transition:none}
+}
 </style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+    <div class="gate-brand"><span class="logo">Malee</span></div>
+    <p class="gate-kicker">Private preview</p>
+    <h1 id="gate-title">Enter password</h1>
+    <p class="gate-sub">This showcase is locked.</p>
+    <input id="gate-user" type="text" name="username" autocomplete="username" value="malee-preview" tabindex="-1" aria-hidden="true" class="sr-only">
+    <label class="gate-label" for="gate-pass">Password</label>
+    <div class="gate-field">
+      <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" required>
+      <button type="button" id="gate-toggle" aria-label="Show password" aria-pressed="false">
+        <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p id="gate-error" class="gate-error" role="alert"></p>
+    <button type="submit" id="gate-submit">Unlock</button>
+    <p class="gate-note">Unlocks this tab until you close it.</p>
+    <noscript><p class="gate-error">JavaScript is required to unlock this preview.</p></noscript>
+  </form>
+</div>
+<p id="gate-status" class="sr-only" role="status"></p>
+<div id="showcase">
 <header>
   <div class="top">
     <a class="brand" href="https://www.malee.co.th/product/" target="_blank" rel="noopener" title="malee.co.th">
@@ -557,7 +632,7 @@ function mStep(d){const m=M(),v=mVisible(m);const k=v.indexOf(m.S[cur].p);const 
 function go(i){i=(i+L().length)%L().length;if(i===cur||busy)return;busy=true;applyBg(i);const st=$('stage');$('left').classList.add('swap');st.classList.remove('in');st.classList.add('out');
  setTimeout(()=>{cur=i;setStage(i);setText(i);setUrl();$('left').classList.remove('swap');st.classList.remove('out');st.classList.add('pre');void st.offsetWidth;st.classList.remove('pre');st.classList.add('in');setTimeout(()=>busy=false,500)},430)}
 $('prev').onclick=()=>M()?mStep(-1):go(cur-1);$('next').onclick=()=>M()?mStep(1):go(cur+1);
-document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight')$('next').onclick();if(e.key==='ArrowLeft')$('prev').onclick();if(e.key==='Escape'){closeAll();closeModal()}});
+document.addEventListener('keydown',e=>{if(document.documentElement.classList.contains('gate-locked'))return;if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.target.isContentEditable)return;if(e.key==='ArrowRight')$('next').onclick();if(e.key==='ArrowLeft')$('prev').onclick();if(e.key==='Escape'){closeAll();closeModal()}});
 const layers=[...document.querySelectorAll('.layer')];let mx=0,my=0,tx=0,ty=0;
 document.addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 (function loop(){tx+=(mx-tx)*.07;ty+=(my-ty)*.07;const tm=performance.now()/1000;layers.forEach(l=>{const d=+l.dataset.depth;l.style.translate=(-tx*d*2.2+Math.sin(tm*.6+d)*d*.15)+'px '+(-ty*d*1.6)+'px'});requestAnimationFrame(loop)})();
@@ -609,5 +684,7 @@ if(qs.get('demo')==='1'&&!box.length){box=catKey==='cf'?[{id:'malee-longan-in-he
 if(qs.get('open')==='info')openD('info');
 if(qs.get('open')==='box'){openD('box');if(qs.get('card')==='open'){$('gift').classList.add('opened');flipLbl()}}
 </script>
+</div>
+<script src="gate.js"></script>
 </body>
 </html>
