@@ -37,6 +37,8 @@
     el.innerHTML=NAV.map(function(n){
       return '<a href="'+n.href+'" data-nav="'+n.id+'"'+(n.id===page?' class="on" aria-current="page"':'')+'>'+(lang()==='th'?n.th:n.en)+'</a>';
     }).join('')+'<a href="https://www.masofficial.com" target="_blank" rel="noopener noreferrer" data-nav="innovation">Innovation</a>';
+    var on=el.querySelector('a.on');
+    if(on&&(on.offsetLeft<el.scrollLeft||on.offsetLeft+on.offsetWidth>el.scrollLeft+el.clientWidth)) el.scrollLeft=Math.max(0,on.offsetLeft-12);
   }
   function mountFoot(){
     var el=document.getElementById('sitefoot');

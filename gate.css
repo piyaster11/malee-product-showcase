@@ -20,7 +20,7 @@ html.gate-reveal #gate{pointer-events:none;animation:gate-out .4s ease forwards}
 #gate-pass::placeholder{color:rgba(14,33,72,.4);font-weight:500}
 #gate-pass:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--cream) inset;-webkit-text-fill-color:var(--navy)}
 .gate-field.is-error #gate-pass:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff6f5 inset}
-#gate-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--navy)}
+#gate-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;display:grid;place-items:center;color:var(--navy)}
 #gate-toggle:hover{background:rgba(14,33,72,.06)}
 #gate-toggle svg{width:22px;height:22px;display:block}
 #gate-toggle .eye-off{display:none}

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/site/logo.webp" type="image/webp">
 <!-- Password gate runs before first paint. MALEE_GATE_HASH is SHA-256 hex only — never a plaintext password. -->
 <script>
 var MALEE_GATE_HASH='c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db';
@@ -20,38 +21,38 @@ try{if(sessionStorage.getItem(MALEE_GATE_KEY)==='1'){document.documentElement.cl
 @font-face{font-family:Mali;src:url(assets/fonts/Mali-Bold.ttf);font-weight:700;font-display:swap}
 :root{--navy:#0E2148;--bg:#B8E986;--cream:#FAF8F2;--pop:#FF4F7B;--red:#E2231A;--green:#106745}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{font-family:Outfit,Mali,system-ui,sans-serif;color:var(--navy);background:var(--bg);overflow:auto;transition:background .5s}
+html,body{min-height:100%;max-width:100%;overflow-x:hidden}
+body{font-family:Outfit,Mali,system-ui,sans-serif;color:var(--navy);background:var(--bg);overflow-x:hidden;overflow-y:auto;transition:background .5s}
 html[lang=th] body{font-family:Outfit,Mali,system-ui,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 a{color:inherit}
 .th{font-family:Mali,Outfit,sans-serif}
 /* HEADER */
-header{position:sticky;top:0;z-index:30;background:var(--bg);transition:background .5s}
-.top{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;gap:16px}
+header{position:relative;z-index:30;background:var(--bg);transition:background .5s;max-width:100%}
+.top{min-height:66px;display:flex;align-items:center;justify-content:space-between;padding:8px 36px;gap:16px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .logo{font-family:Lilita;font-size:32px;color:var(--red);background:#fff;border:3px solid var(--navy);border-radius:16px;padding:0 14px 2px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--navy);line-height:1.25}
 .crumb{font-weight:700;font-size:14px;opacity:.8;white-space:nowrap}
 .crumb b{font-weight:800}
 .tools{display:flex;align-items:center;gap:12px}
 .lang{display:flex;border:3px solid var(--navy);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.4)}
-.lang button{padding:7px 13px;font-weight:800;font-size:14px}
+.lang button{padding:8px 13px;min-height:40px;min-width:40px;font-weight:800;font-size:14px}
 .lang button.on{background:var(--navy);color:#fff}
-.boxbtn{background:var(--navy);color:#fff;border-radius:999px;padding:10px 20px;font-weight:700;display:flex;gap:10px;align-items:center;box-shadow:4px 4px 0 rgba(14,33,72,.25);transition:transform .15s;white-space:nowrap}
+.boxbtn{background:var(--navy);color:#fff;border-radius:999px;padding:10px 16px;min-height:44px;font-weight:700;display:flex;gap:10px;align-items:center;box-shadow:4px 4px 0 rgba(14,33,72,.25);transition:transform .15s;white-space:nowrap;flex:none}
 .boxbtn:hover{transform:translateY(-2px)}
 .boxbtn .n{background:#fff;color:var(--navy);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px}
 .boxbtn.bump{animation:bump .4s}
 @keyframes bump{40%{transform:scale(1.12)}}
-.cats{display:flex;gap:8px;padding:2px 36px 0;overflow-x:auto;scrollbar-width:none}
+.cats{display:flex;gap:8px;padding:4px 36px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;max-width:100%;-webkit-overflow-scrolling:touch}
 .cats::-webkit-scrollbar{display:none}
-.cat{flex:none;display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;border:2.5px solid var(--navy);background:rgba(255,255,255,.45);font-weight:700;font-size:14px;white-space:nowrap;transition:transform .15s,background .2s}
+.cat{flex:none;display:flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:999px;border:2.5px solid var(--navy);background:rgba(255,255,255,.45);font-weight:700;font-size:14px;white-space:nowrap;transition:transform .15s,background .2s}
 .cat:hover{transform:translateY(-2px);background:#fff}
 .cat.on{background:var(--navy);color:#fff;box-shadow:3px 3px 0 rgba(14,33,72,.3)}
 .cat small{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;background:rgba(14,33,72,.12);padding:2px 7px;border-radius:999px}
 .cat.on small{background:#fff;color:var(--navy)}
 /* HERO */
-main{position:relative;min-height:calc(100vh - 220px);display:flex;padding:8px 0 120px}
-.left{width:45%;padding:0 0 0 56px;display:flex;flex-direction:column;justify-content:safe center;z-index:5;min-width:0}
+main{position:relative;display:flex;align-items:stretch;padding:16px 0 12px;max-width:100%}
+.left{width:45%;padding:8px 0 8px 56px;display:flex;flex-direction:column;justify-content:flex-start;z-index:5;min-width:0}
 .counter{font-family:Antonio;font-weight:700;font-size:18px;letter-spacing:2px;display:flex;align-items:center;gap:14px}
 .counter i{display:block;width:56px;height:3px;background:var(--navy);border-radius:3px}
 .sticker{display:inline-block;align-self:flex-start;margin:14px 0 10px;font-family:Lilita;font-size:16px;letter-spacing:1px;padding:7px 15px;border-radius:12px;border:3px solid var(--navy);background:var(--stk,#FF4F7B);color:#fff;transform:rotate(-4deg);box-shadow:4px 4px 0 var(--navy);text-shadow:1.5px 1.5px 0 var(--navy)}
@@ -59,7 +60,7 @@ h1{font-family:Antonio,Mali;font-weight:700;text-transform:uppercase;font-size:c
 html[lang=th] h1{font-family:Mali,sans-serif;letter-spacing:0;line-height:1.08;font-size:clamp(40px,min(5.2vw,8.4vh),84px)}
 .official{font-weight:800;font-size:16px;margin-top:12px;max-width:470px;line-height:1.3}
 .sizes{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.size{border:2.5px solid var(--navy);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;background:rgba(255,255,255,.4)}
+.size{border:2.5px solid var(--navy);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:800;font-size:14px;background:rgba(255,255,255,.4)}
 .size.on{background:var(--navy);color:#fff}
 .desc{font-size:15px;line-height:1.5;max-width:470px;margin-top:10px;font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .kfacts{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
@@ -68,7 +69,7 @@ html[lang=th] h1{font-family:Mali,sans-serif;letter-spacing:0;line-height:1.08;f
 .kf span{font-size:11.5px;font-weight:700;opacity:.75}
 .buy{display:flex;gap:12px;margin-top:18px;align-items:center;flex-wrap:wrap}
 .qty{display:flex;align-items:center;border:3px solid var(--navy);border-radius:999px;height:52px;background:rgba(255,255,255,.35)}
-.qty button{width:36px;height:100%;font-size:22px;font-weight:700}
+.qty button{width:44px;height:100%;font-size:22px;font-weight:700}
 .qty span{min-width:22px;text-align:center;font-weight:800;font-size:18px}
 .add{height:52px;padding:0 22px;border-radius:999px;background:var(--navy);color:#fff;font-weight:800;font-size:16px;box-shadow:5px 5px 0 rgba(14,33,72,.28);transition:transform .15s,box-shadow .15s;white-space:nowrap}
 .add:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 rgba(14,33,72,.28)}
@@ -103,13 +104,13 @@ html[lang=th] h1{font-family:Mali,sans-serif;letter-spacing:0;line-height:1.08;f
 .thumbs button.on{background:#fff;transform:translateY(-6px);box-shadow:0 4px 0 var(--navy)}
 /* DRAWERS */
 .scrim{position:fixed;inset:0;background:rgba(14,33,72,.28);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
-.drawer{position:fixed;top:0;right:0;height:100%;width:38%;min-width:440px;max-width:600px;background:var(--cream);z-index:50;transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(14,33,72,.18)}
+.drawer{position:fixed;top:0;right:0;height:100%;height:100dvh;width:38%;min-width:440px;max-width:600px;background:var(--cream);z-index:50;transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(14,33,72,.18)}
 body.open-box #boxDrawer,body.open-info #infoDrawer{transform:none}
 body.open-box .scrim,body.open-info .scrim{opacity:1;pointer-events:auto}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 26px 8px}
 .dhead h2{font-family:Antonio,Mali;font-size:32px;text-transform:uppercase;letter-spacing:-.3px;line-height:1}
 html[lang=th] .dhead h2{font-family:Mali;font-size:24px}
-.close{width:42px;height:42px;border-radius:50%;background:#fff;font-size:20px;border:2px solid var(--navy);flex:none}
+.close{width:44px;height:44px;border-radius:50%;background:#fff;font-size:20px;border:2px solid var(--navy);flex:none}
 .dbody{overflow:auto;padding:4px 26px 18px;display:flex;flex-direction:column;gap:12px}
 .card{background:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 2px 0 rgba(14,33,72,.08),0 10px 24px rgba(14,33,72,.06)}
 .card h3{font-family:Antonio,Mali;text-transform:uppercase;font-size:19px;letter-spacing:.8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -142,7 +143,7 @@ html[lang=th] .card h3{font-family:Mali;font-size:16px;letter-spacing:0}
 .vlink{display:flex;justify-content:center;align-items:center;gap:8px;height:50px;border-radius:999px;background:var(--navy);color:#fff;font-weight:800;text-decoration:none;box-shadow:4px 4px 0 rgba(14,33,72,.28)}
 /* box drawer */
 .boxviz{margin:10px auto 0;perspective:700px}
-.crate{position:relative;width:300px;margin:auto;background:#E9D3A8;border-radius:14px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:3px solid #C9A66B;box-shadow:0 26px 30px -14px rgba(14,33,72,.35), inset 0 0 0 4px #F3E3C3}
+.crate{position:relative;width:min(300px,100%);margin:auto;background:#E9D3A8;border-radius:14px;padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:3px solid #C9A66B;box-shadow:0 26px 30px -14px rgba(14,33,72,.35), inset 0 0 0 4px #F3E3C3}
 .crate:before{content:"MALEE • TASTING BOX";position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-family:Lilita;font-size:14px;color:#9b7a43;letter-spacing:1px}
 .slot{height:66px;border-radius:9px;background:#D9BE89;box-shadow:inset 0 4px 8px rgba(0,0,0,.18);display:grid;place-items:end center;position:relative}
 .slot img{height:76px;width:auto;transform:translateY(-4px);filter:drop-shadow(0 6px 4px rgba(0,0,0,.25));animation:drop .45s cubic-bezier(.3,1.6,.5,1)}
@@ -154,7 +155,7 @@ html[lang=th] .card h3{font-family:Mali;font-size:16px;letter-spacing:0}
 .item .t{flex:1;font-weight:700;font-size:11.5px;line-height:1.15;min-width:0}
 .item .t small{display:block;font-weight:500;opacity:.7}
 .mini{display:flex;align-items:center;gap:5px}
-.mini button{width:22px;height:22px;font-size:12px;line-height:1;border-radius:50%;border:2px solid var(--navy);font-weight:800;background:#fff}
+.mini button{width:40px;height:40px;font-size:16px;line-height:1;border-radius:50%;border:2px solid var(--navy);font-weight:800;background:#fff}
 .empty-msg{font-size:14px;opacity:.7;padding:6px 2px;grid-column:1/-1}
 textarea{width:100%;margin-top:8px;border:2px solid #e4dfd1;border-radius:14px;padding:10px 12px;font:500 15px Outfit,Mali;color:var(--navy);resize:none;height:52px;background:var(--cream)}
 textarea:focus{outline:none;border-color:var(--navy)}
@@ -189,14 +190,15 @@ html[lang=th] .mcard h3{font-family:Mali;font-size:24px}
 .mcard .row{display:flex;gap:10px;margin-top:12px}
 .mcard .row a,.mcard .row button{flex:1;text-align:center;padding:11px 10px;border-radius:999px;border:2.5px solid var(--navy);font-weight:800;text-decoration:none;font-size:14px}
 .mcard .row a{background:var(--navy);color:#fff}
-.toast{position:fixed;left:50%;top:126px;transform:translate(-50%,-20px);background:var(--navy);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:70;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;top:18px;bottom:auto;transform:translate(-50%,-20px);background:var(--navy);color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:70;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.mock{position:fixed;left:14px;bottom:10px;font-size:10.5px;font-weight:700;opacity:.55;z-index:5}
+body.open-box .toast,body.open-info .toast{top:78px}
+.mock{position:static;display:block;padding:4px 18px 14px;font-size:10.5px;font-weight:700;opacity:.55;z-index:5}
 /* FRUIT JUICE */
-.lines{display:none;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.lines{display:none;gap:6px;flex-wrap:wrap;margin-bottom:6px;max-width:100%}
 body.fj .lines,body.mc .lines{display:flex}
 body.fj .counter{display:none}
-.line{border:2.5px solid var(--navy);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px;background:rgba(255,255,255,.45);white-space:nowrap;transition:transform .15s,background .2s}
+.line{border:2.5px solid var(--navy);border-radius:999px;padding:8px 12px;min-height:40px;font-weight:800;font-size:13px;background:rgba(255,255,255,.45);white-space:nowrap;transition:transform .15s,background .2s}
 .line:hover{transform:translateY(-2px);background:#fff}
 .line.on{background:var(--navy);color:#fff;box-shadow:3px 3px 0 rgba(14,33,72,.25)}
 .line b{font-family:Antonio;font-size:14px;margin-left:3px}
@@ -215,33 +217,55 @@ html[lang=en] body.cf h1{font-size:clamp(52px,6.4vw,104px)}
 .thumbs.many button span{font-size:9.5px;max-width:56px;overflow:hidden;text-overflow:ellipsis}
 .thumbs.many button img{height:52px}
 .stage.fade{transition:opacity .25s}
-@media (max-width:1180px){.crumb{display:none}.left{padding-left:36px}}
-@media (min-width:901px) and (max-height:800px){.counter{display:none}.sticker{margin:4px 0 8px;font-size:14px}.desc{-webkit-line-clamp:2}.kfacts{margin-top:8px}.kf b{font-size:19px}.buy{margin-top:12px}.official{margin-top:8px}.sizes{margin-top:8px}.thumbs button{height:72px}.thumbs button img{height:48px}main{bottom:104px}}
+@media (max-width:1180px){.crumb{display:none}.left{padding-left:36px}.top{padding-left:24px;padding-right:24px}.cats{padding-left:24px;padding-right:24px}}
+@media (min-width:901px) and (max-height:800px){.counter{display:none}.sticker{margin:4px 0 8px;font-size:14px}.desc{-webkit-line-clamp:2}.kfacts{margin-top:8px}.kf b{font-size:19px}.buy{margin-top:12px}.official{margin-top:8px}.sizes{margin-top:8px}.thumbs button{height:72px}.thumbs button img{height:48px}h1{font-size:clamp(40px,7.2vh,72px)}}
 @media (max-width:900px){
- body{overflow:auto}
- .lines{margin:4px 0 2px;gap:5px;flex-wrap:nowrap}
- .line{font-size:12px;padding:4px 9px}
+ body{overflow-x:hidden;overflow-y:auto}
+ .lines{margin:4px 0 2px;gap:5px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+ .lines::-webkit-scrollbar{display:none}
+ .line{font-size:12px;padding:8px 10px}
  .thumbs.many{max-width:100%}
- .thumbs.many button{width:52px}
- .top{padding:0 14px;height:58px}.logo{font-size:24px}.boxbtn{padding:8px 14px}.boxbtn .lbl{display:none}
- .cats{padding:2px 14px 6px}
+ .thumbs.many button{width:56px}
+ .top{padding:8px 12px;min-height:58px;gap:8px}
+ .logo{font-size:24px}
+ .brand img{height:36px!important;max-width:min(148px,42vw);width:auto}
+ .tools{gap:8px;flex:none}
+ .boxbtn{padding:8px 12px;min-height:44px}
+ .boxbtn .lbl{display:inline}
+ .cats{padding:4px 12px 8px}
  header{background:var(--bg);transition:background .5s}
- main{position:relative;inset:auto;flex-direction:column;padding-top:112px;padding-bottom:120px}
+ header .sitenav{padding-left:12px;padding-right:12px}
+ main{position:relative;inset:auto;flex-direction:column;padding:12px 0 16px}
  .left,.right{width:100%}
- .right{order:-1}
- .stage{width:min(92vw,440px)}
- .left{padding:0 20px}
- h1{font-size:clamp(44px,13vw,72px)}
- html[lang=th] h1{font-size:clamp(34px,10vw,56px)}
+ .right{order:-1;min-height:240px}
+ .stage{width:min(84vw,400px)}
+ .left{padding:8px 16px 4px}
+ h1{font-size:clamp(40px,12vw,64px)}
+ html[lang=th] h1{font-size:clamp(32px,9vw,52px)}
  .counter{display:none}
  .drawer{width:100%;min-width:0;max-width:none}
- .pager{bottom:8px;width:calc(100% - 16px);justify-content:center;gap:6px}
+ .dhead,.dbody,.foot{padding-left:16px;padding-right:16px}
+ .pager{width:calc(100% - 16px);justify-content:center;gap:6px;margin:4px auto 12px}
  .arrow{display:none}
  .thumbs{overflow-x:auto;max-width:100%;background:var(--cream);box-shadow:0 6px 18px rgba(14,33,72,.2)}
- .stage{width:min(84vw,400px)}
- .thumbs button{width:52px;flex:none}
- .toast{top:110px}
- .mock{display:none}
+ .thumbs button{width:56px;flex:none;min-height:72px}
+ .toast{top:12px}
+ body.open-box .toast,body.open-info .toast{top:72px}
+ .mock{display:block;padding:4px 16px 16px}
+ .buy{gap:8px}
+ .infobtn,.add,.qty{min-height:44px}
+ .gda{grid-template-columns:repeat(2,1fr)}
+ .items{grid-template-columns:1fr}
+ .ihero{align-items:flex-start}
+ .ihero img{height:96px}
+}
+@media (max-width:430px){
+ .top{flex-wrap:wrap;row-gap:8px}
+ .brand{flex:1 1 auto;min-width:0}
+ .tools{width:100%;justify-content:flex-end}
+ .boxbtn{flex:1 1 auto;justify-content:center;max-width:100%}
+ .drawer{transform:translateX(100%)}
+ body.open-box #boxDrawer,body.open-info #infoDrawer{transform:translateX(0)}
 }
 /* PASSWORD GATE — hidden before first paint via html.gate-locked */
 html.gate-locked #showcase{display:none!important}
@@ -471,7 +495,7 @@ const SKUS=[
   gda:{per_en:'per 1 bottle',per_th:'ต่อ 1 ขวด',e:[60,3],s:[9,14],f:[0,0],na:[85,4]}}];
 const T={
  en:{myBox:'My box',details:'Product Details & Nutrition',add:'Add to box',yourBox:'Your tasting box',giftNote:'Gift note',optional:'optional',forYou:'a little gift for you',save:'Save my tasting box',boxNote:'Concept mockup · no prices, no checkout. Saved on this device only.',
-  crumb:'Product › <b>Coconut Water</b>',preview:'Preview next',next:'Next',now:'Live',hint:n=>'Build your 6-pack tasting box from all 6 categories · '+n+' slots left',energy:'Energy',potassium:'Potassium',
+  crumb:'Product › <b>Coconut Water</b>',preview:'Preview next',next:'Next',now:'Live',hint:n=>'Build your 6-pack tasting box from all 6 categories · '+n+(n===1?' slot left':' slots left'),energy:'Energy',potassium:'Potassium',
   sizes:'Sizes on malee.co.th',story:'Product description',fromSite:'malee.co.th',fromPack:'on official pack',nut:'Nutrition information',
   gdaL:['Energy','Sugar','Fat','Sodium'],gdaU:['kcal','g','g','mg'],gdaFine:'*% of the maximum amount that can be consumed per day (as printed on the Thai pack). The pack also states “not a low-energy food”.',
   key:'Key nutrients',lip:['L-Carnitine','Chromium','Potassium'],high:'High',noSugar:'No added cane sugar* (pack claim)',packName:'Name on pack',view:'View on malee.co.th',
@@ -512,7 +536,7 @@ const FJS=[];FJP.forEach((p,pi)=>{const c=FJCFG[p.slug];p.cfg=c;p.first=FJS.leng
 const LINES=[{k:'all',en:'All',th:'ทั้งหมด'},{k:'malee-premium',en:'Premium',th:'พรีเมียม'},{k:'malee-signature',en:'Signature',th:'ซิกเนเจอร์'},{k:'malee-tropical',en:'Tropical',th:'ทรอปิคอล'}];
 const TF={en:{crumb:'Product › <b>Fruit Juice</b>',story:'Product description',hl:'Official highlights',range:'Range',category:'Category',sizesL:'Pack sizes',catName:'Fruit Juice',
   verified:'Names, descriptions, highlights and pack images from malee.co.th (EN + TH product pages), fetched 13 Dec 2026. Pack artwork unaltered. Nutrition panels and ingredients for Fruit Juice are not transcribed in this mockup — please check the official pack and product page.',
-  title:'Malee Fruit Juice — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix Fruit Juice, Canned Fruit & Coconut Water in your 6-pack box · '+n+' slots left',inCat:'You are in Fruit Juice',packAlt:'Official Malee pack'},
+  title:'Malee Fruit Juice — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix Fruit Juice, Canned Fruit & Coconut Water in your 6-pack box · '+n+(n===1?' slot left':' slots left'),inCat:'You are in Fruit Juice',packAlt:'Official Malee pack'},
  th:{crumb:'ผลิตภัณฑ์ › <b>น้ำผลไม้</b>',story:'รายละเอียดสินค้า',hl:'จุดเด่นจากเว็บไซต์ทางการ',range:'ซีรีส์',category:'หมวดหมู่',sizesL:'ขนาดบรรจุ',catName:'น้ำผลไม้',
   verified:'ชื่อสินค้า รายละเอียด จุดเด่น และภาพบรรจุภัณฑ์จาก malee.co.th (ภาษาไทยและอังกฤษ) วันที่ 13 ธ.ค. 2569 · ภาพบรรจุภัณฑ์ไม่ได้ดัดแปลง · ม็อกอัปนี้ไม่ได้แสดงตารางโภชนาการและส่วนประกอบของน้ำผลไม้ กรุณาดูจากฉลากและหน้าสินค้าทางการ',
   title:'มาลี น้ำผลไม้ — ม็อกอัปโชว์เคสสินค้า',details:'รายละเอียดสินค้า',hint:n=>'จัดกล่อง 6 ชิ้น ผสมน้ำผลไม้ ผลไม้กระป๋อง และน้ำมะพร้าวได้ · เหลืออีก '+n+' ช่อง',inCat:'คุณอยู่ในหมวดน้ำผลไม้',packAlt:'บรรจุภัณฑ์ทางการของมาลี'}};
@@ -540,7 +564,7 @@ const CFS=[];CFP.forEach((p,pi)=>{const c=CFCFG[p.slug];p.cfg=c;p.first=CFS.leng
 const CFLINES=[{k:'all',en:'All',th:'ทั้งหมด'},{k:'malee',en:'Malee',th:'ตรามาลี'},{k:'first-choice',en:'First Choice',th:'ตราเฟิร์สช้อย'},{k:'farmer',en:'Farmer',th:'ตราชาวสวน'}];
 const TC={en:{crumb:'Product › <b>Canned Fruit</b>',story:'Product description',hl:'Product facts',range:'Brand',category:'Category',sizesL:'Can sizes',catName:'Canned Fruit',syrup:'In heavy syrup',
   verified:'Names, descriptions, can sizes and can images from malee.co.th (EN + TH product pages), fetched 14 Dec 2026. Can artwork unaltered. malee.co.th does not publish nutrition panels or ingredients for Canned Fruit online, so none are shown — please check the can label and the official product page.',
-  title:'Malee Canned Fruit — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix Canned Fruit, Fruit Juice & Coconut Water in your 6-pack box · '+n+' slots left',inCat:'You are in Canned Fruit',packAlt:'Official Malee can'},
+  title:'Malee Canned Fruit — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix Canned Fruit, Fruit Juice & Coconut Water in your 6-pack box · '+n+(n===1?' slot left':' slots left'),inCat:'You are in Canned Fruit',packAlt:'Official Malee can'},
  th:{crumb:'ผลิตภัณฑ์ › <b>ผลไม้กระป๋อง</b>',story:'รายละเอียดสินค้า',hl:'ข้อมูลสินค้า',range:'แบรนด์',category:'หมวดหมู่',sizesL:'ขนาดกระป๋อง',catName:'ผลไม้กระป๋อง',syrup:'ในน้ำเชื่อม',
   verified:'ชื่อสินค้า รายละเอียด ขนาด และภาพกระป๋องจาก malee.co.th (ภาษาไทยและอังกฤษ) วันที่ 14 ธ.ค. 2569 · ภาพกระป๋องไม่ได้ดัดแปลง · malee.co.th ไม่ได้เผยแพร่ตารางโภชนาการและส่วนประกอบของผลไม้กระป๋องทางออนไลน์ จึงไม่แสดง กรุณาดูจากฉลากและหน้าสินค้าทางการ',
   title:'มาลี ผลไม้กระป๋อง — ม็อกอัปโชว์เคสสินค้า',details:'รายละเอียดสินค้า',hint:n=>'จัดกล่อง 6 ชิ้น ผสมผลไม้กระป๋อง น้ำผลไม้ และน้ำมะพร้าวได้ · เหลืออีก '+n+' ช่อง',inCat:'คุณอยู่ในหมวดผลไม้กระป๋อง',packAlt:'กระป๋องทางการของมาลี'}};
@@ -555,7 +579,7 @@ const VJS=[];VJP.forEach((p,pi)=>{const c=VJCFG[p.slug];p.cfg=c;p.first=VJS.leng
 const VJLINES=[{k:'all',en:'All',th:'ทั้งหมด'},{k:'power-plants',en:'Power Plants',th:'เพาเวอร์ แพลนท์'}];
 const TV={en:{crumb:'Product › <b>Vegetable Juice</b>',story:'Product description',hl:'Official highlights',range:'Range',category:'Category',sizesL:'Pack sizes',catName:'Vegetable Juice',
   verified:'Names, descriptions, highlights and pack images from malee.co.th (EN + TH product pages), fetched 22 Dec 2026. Pack artwork unaltered. Full nutrition panels are printed on the official pack; this drawer shows the official website copy and highlights.',
-  title:'Malee Vegetable Juice — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix all 6 Malee categories in your 6-pack box · '+n+' slots left',inCat:'You are in Vegetable Juice',packAlt:'Official Malee pack'},
+  title:'Malee Vegetable Juice — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix all 6 Malee categories in your 6-pack box · '+n+(n===1?' slot left':' slots left'),inCat:'You are in Vegetable Juice',packAlt:'Official Malee pack'},
  th:{crumb:'ผลิตภัณฑ์ › <b>น้ำผัก</b>',story:'รายละเอียดสินค้า',hl:'จุดเด่นจากเว็บไซต์ทางการ',range:'ซีรีส์',category:'หมวดหมู่',sizesL:'ขนาดบรรจุ',catName:'น้ำผัก',
   verified:'ชื่อสินค้า รายละเอียด จุดเด่น และภาพบรรจุภัณฑ์จาก malee.co.th วันที่ 22 ธ.ค. 2569 · ภาพบรรจุภัณฑ์ไม่ได้ดัดแปลง',
   title:'มาลี น้ำผัก — ม็อกอัปโชว์เคสสินค้า',details:'รายละเอียดสินค้า',hint:n=>'จัดกล่อง 6 ชิ้น จากทั้ง 6 หมวดได้ · เหลืออีก '+n+' ช่อง',inCat:'คุณอยู่ในหมวดน้ำผัก',packAlt:'บรรจุภัณฑ์ทางการของมาลี'}};
@@ -571,7 +595,7 @@ const DYS=[];DYP.forEach((p,pi)=>{const c=DYCFG[p.slug];p.cfg=c;p.first=DYS.leng
 const DYLINES=[{k:'all',en:'All',th:'ทั้งหมด'},{k:'pasteurized',en:'Pasteurized',th:'พาสเจอร์ไรส์'},{k:'uht',en:'UHT',th:'ยูเอชที'}];
 const TD={en:{crumb:'Product › <b>Dairy</b>',story:'Product description',hl:'Official highlights',range:'Range',category:'Category',sizesL:'Pack sizes',catName:'Dairy',
   verified:'Names, descriptions, highlights and pack images from malee.co.th (EN + TH product pages), fetched 22 Dec 2026. Pack artwork unaltered. Nutrition panels printed on the official Farm Chokchai packs are not fully transcribed here.',
-  title:'Malee Dairy — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix all 6 Malee categories in your 6-pack box · '+n+' slots left',inCat:'You are in Dairy',packAlt:'Official Farm Chokchai pack'},
+  title:'Malee Dairy — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix all 6 Malee categories in your 6-pack box · '+n+(n===1?' slot left':' slots left'),inCat:'You are in Dairy',packAlt:'Official Farm Chokchai pack'},
  th:{crumb:'ผลิตภัณฑ์ › <b>ผลิตภัณฑ์นม</b>',story:'รายละเอียดสินค้า',hl:'จุดเด่นจากเว็บไซต์ทางการ',range:'ซีรีส์',category:'หมวดหมู่',sizesL:'ขนาดบรรจุ',catName:'ผลิตภัณฑ์นม',
   verified:'ชื่อสินค้า รายละเอียด จุดเด่น และภาพบรรจุภัณฑ์จาก malee.co.th วันที่ 22 ธ.ค. 2569 · ภาพบรรจุภัณฑ์ไม่ได้ดัดแปลง',
   title:'มาลี ผลิตภัณฑ์นม — ม็อกอัปโชว์เคสสินค้า',details:'รายละเอียดสินค้า',hint:n=>'จัดกล่อง 6 ชิ้น จากทั้ง 6 หมวดได้ · เหลืออีก '+n+' ช่อง',inCat:'คุณอยู่ในหมวดผลิตภัณฑ์นม',packAlt:'บรรจุภัณฑ์ทางการของฟาร์มโชคชัย'}};
@@ -583,7 +607,7 @@ const PBS=[];PBP.forEach((p,pi)=>{const c=PBCFG[p.slug];p.cfg=c;p.first=PBS.leng
 const PBLINES=[{k:'all',en:'All',th:'ทั้งหมด'},{k:'icorn',en:'i-Corn',th:'ไอ-คอร์น'}];
 const TP={en:{crumb:'Product › <b>Plant-Based</b>',story:'Product description',hl:'Official highlights',range:'Range',category:'Category',sizesL:'Pack sizes',catName:'Plant-Based',
   verified:'Names, descriptions, highlights and pack images from malee.co.th (EN + TH product pages), fetched 22 Dec 2026. Pack artwork unaltered.',
-  title:'Malee Plant-Based — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix all 6 Malee categories in your 6-pack box · '+n+' slots left',inCat:'You are in Plant-Based',packAlt:'Official Malee i-Corn pack'},
+  title:'Malee Plant-Based — Product Showcase Mockup',details:'Product Details',hint:n=>'Mix all 6 Malee categories in your 6-pack box · '+n+(n===1?' slot left':' slots left'),inCat:'You are in Plant-Based',packAlt:'Official Malee i-Corn pack'},
  th:{crumb:'ผลิตภัณฑ์ › <b>แพลนต์เบส</b>',story:'รายละเอียดสินค้า',hl:'จุดเด่นจากเว็บไซต์ทางการ',range:'ซีรีส์',category:'หมวดหมู่',sizesL:'ขนาดบรรจุ',catName:'แพลนต์เบส',
   verified:'ชื่อสินค้า รายละเอียด จุดเด่น และภาพบรรจุภัณฑ์จาก malee.co.th วันที่ 22 ธ.ค. 2569 · ภาพบรรจุภัณฑ์ไม่ได้ดัดแปลง',
   title:'มาลี แพลนต์เบส — ม็อกอัปโชว์เคสสินค้า',details:'รายละเอียดสินค้า',hint:n=>'จัดกล่อง 6 ชิ้น จากทั้ง 6 หมวดได้ · เหลืออีก '+n+' ช่อง',inCat:'คุณอยู่ในหมวดแพลนต์เบส',packAlt:'บรรจุภัณฑ์ทางการของมาลี ไอ-คอร์น'}};
