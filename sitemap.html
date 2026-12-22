@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" class="gate-locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+var MALEE_GATE_HASH='c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db';
+var MALEE_GATE_KEY='mps-gate:'+MALEE_GATE_HASH;
+try{if(sessionStorage.getItem(MALEE_GATE_KEY)==='1'){document.documentElement.classList.remove('gate-locked');document.documentElement.classList.add('gate-open')}}catch(e){}
+</script>
+<title>Sitemap — Mockup</title>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="gate.css">
+<style>
+@font-face{font-family:Lilita;src:url(assets/fonts/LilitaOne-Regular.ttf);font-display:swap}
+@font-face{font-family:Antonio;src:url(assets/fonts/Antonio-VariableFont_wght.ttf);font-weight:100 700;font-display:swap}
+@font-face{font-family:Outfit;src:url(assets/fonts/Outfit-VariableFont_wght.ttf);font-weight:100 900;font-display:swap}
+@font-face{font-family:Mali;src:url(assets/fonts/Mali-Bold.ttf);font-weight:700;font-display:swap}
+:root{--navy:#0E2148;--bg:#E8F3EF;--red:#E2231A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Outfit,Mali,system-ui,sans-serif;color:var(--navy);background:var(--bg)}
+button{font:inherit;cursor:pointer;border:0;background:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+.brand img{height:42px}
+.lang{display:flex;border:3px solid var(--navy);border-radius:999px;overflow:hidden}
+.lang button{padding:7px 13px;font-weight:800}
+.lang button.on{background:var(--navy);color:#fff}
+.logo{font-family:Lilita;font-size:32px;color:var(--red);background:#fff;border:3px solid var(--navy);border-radius:16px;padding:0 14px 2px;display:inline-block}
+.sitemap a{display:block;margin:6px 0;font-weight:700}
+</style>
+</head>
+<body class="page" data-page="sitemap" data-title-en="Sitemap — Mockup" data-title-th="แผนผังเว็บไซต์ — ม็อกอัป">
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" onsubmit="event.preventDefault()">
+    <div class="gate-brand"><span class="logo">Malee</span></div>
+    <p class="gate-kicker">Private preview</p>
+    <h1 id="gate-title">Enter password</h1>
+    <p class="gate-sub">This showcase is locked.</p>
+    <label class="gate-label" for="gate-pass">Password</label>
+    <div class="gate-field"><input id="gate-pass" type="password" required><button type="button" id="gate-toggle" aria-label="Show password"><svg class="eye" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18" stroke="currentColor" stroke-width="2"/></svg></button></div>
+    <p id="gate-error" class="gate-error" role="alert"></p>
+    <button type="submit" id="gate-submit">Unlock</button>
+  </form>
+</div>
+<p id="gate-status" class="sr-only" role="status"></p>
+<div id="showcase">
+<div id="shopbar"></div>
+<div class="topbar"><a class="brand" href="index.html"><img src="assets/site/logo.webp" alt="Malee"></a><div class="lang"><button id="lEN" class="on">EN</button><button id="lTH">TH</button></div></div>
+<nav id="sitenav"></nav>
+<main class="wrap sitemap">
+  <h1 data-en="Sitemap" data-th="แผนผังเว็บไซต์">Sitemap</h1>
+  <h2>Product</h2>
+  <a href="products.html?category=fruit-juice">Fruit Juice</a>
+  <a href="products.html?category=coconut-water">Coconut Water</a>
+  <a href="products.html?category=vegetable-juice">Vegetable Juice</a>
+  <a href="products.html?category=canned-fruit">Canned Fruit</a>
+  <a href="products.html?category=dairy">Dairy</a>
+  <a href="products.html?category=plant-based">Plant-Based</a>
+  <h2>Decode Nature’s Secret</h2>
+  <a href="decode.html#hesperidin">Hesperidin</a>
+  <a href="decode.html#polyphenol">Polyphenol</a>
+  <a href="decode.html#potassium">Potassium</a>
+  <a href="decode.html#prebiotics">Prebiotic</a>
+  <a href="decode.html#anthocyanin">Anthocyanin</a>
+  <a href="decode.html#postbiotic">Postbiotic</a>
+  <h2>The Creations</h2>
+  <a href="creations.html#revive">Healthy Fresh &amp; Revive Bar</a>
+  <a href="creations.html#vibes">Happy Vibes Bar</a>
+  <h2>Company</h2>
+  <a href="about.html">About Malee</a>
+  <a href="international.html">International Business</a>
+  <a href="contact.html">Contact Us</a>
+  <a href="https://www.malee.co.th/policy/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+  <a href="https://www.malee.co.th/policy/cookie" target="_blank" rel="noopener noreferrer">Cookie Policy</a>
+  <a href="https://www.malee.co.th/policy/data-subject" target="_blank" rel="noopener noreferrer">Data Subject Rights</a>
+</main>
+<footer id="sitefoot"></footer>
+</div>
+<script src="site.js"></script>
+<script src="page.js"></script>
+<script src="gate.js"></script>
+</body>
+</html>

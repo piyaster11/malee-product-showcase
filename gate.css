@@ -1,0 +1,46 @@
+/* PASSWORD GATE — hidden before first paint via html.gate-locked */
+html.gate-locked #showcase{display:none!important}
+html.gate-locked{background:var(--cream);overscroll-behavior:none}
+html.gate-locked body{overflow:hidden;background:var(--cream)!important}
+html.gate-open:not(.gate-reveal) #gate{display:none!important}
+#gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;align-items:safe center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));overflow:auto;background:radial-gradient(1100px 520px at 50% -140px,rgba(184,233,134,.95),rgba(184,233,134,0) 70%),var(--cream);min-height:100dvh}
+html.gate-reveal #gate{pointer-events:none;animation:gate-out .4s ease forwards}
+@keyframes gate-out{to{opacity:0;visibility:hidden}}
+.gate-card{width:min(420px,100%);margin:auto;background:#fff;border:3px solid var(--navy);border-radius:28px;box-shadow:7px 7px 0 var(--navy);padding:32px 28px 24px;text-align:center}
+.gate-brand{display:flex;justify-content:center}
+#gate .logo{display:inline-block;font-size:34px}
+.gate-kicker{margin-top:16px;font-family:Antonio,Outfit,sans-serif;font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;opacity:.62}
+#gate-title{margin-top:4px;font-family:Antonio,Mali,sans-serif;font-weight:700;font-size:clamp(30px,8vw,40px);line-height:1;letter-spacing:-.4px;text-transform:uppercase}
+.gate-sub{margin-top:8px;font-size:15px;line-height:1.45;font-weight:500;opacity:.72}
+.gate-label{display:block;margin-top:20px;text-align:left;font-size:13px;font-weight:800}
+.gate-field{position:relative;margin-top:6px;border:2.5px solid var(--navy);border-radius:16px;background:var(--cream);text-align:left}
+.gate-field:focus-within{box-shadow:0 0 0 4px rgba(14,33,72,.12)}
+.gate-field.is-error{border-color:var(--red);background:#fff6f5}
+#gate-pass{display:block;width:100%;height:52px;border:0;background:transparent;color:var(--navy);font:600 16px/52px Outfit,Mali,system-ui,sans-serif;padding:0 50px 0 16px;border-radius:14px;outline:none}
+#gate-pass::placeholder{color:rgba(14,33,72,.4);font-weight:500}
+#gate-pass:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px var(--cream) inset;-webkit-text-fill-color:var(--navy)}
+.gate-field.is-error #gate-pass:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff6f5 inset}
+#gate-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--navy)}
+#gate-toggle:hover{background:rgba(14,33,72,.06)}
+#gate-toggle svg{width:22px;height:22px;display:block}
+#gate-toggle .eye-off{display:none}
+#gate-toggle.is-shown .eye{display:none}
+#gate-toggle.is-shown .eye-off{display:block}
+.gate-error{min-height:1.35em;margin:8px 2px 0;text-align:left;font-size:14px;font-weight:700;line-height:1.35;color:var(--red)}
+#gate-submit{width:100%;margin-top:8px;height:52px;border-radius:999px;background:var(--navy);color:#fff;font-weight:800;font-size:16px;box-shadow:4px 4px 0 rgba(14,33,72,.22);transition:transform .15s,box-shadow .15s}
+#gate-submit:hover{transform:translateY(-2px)}
+#gate-submit:active{transform:translateY(0)}
+#gate-submit:disabled{opacity:.55;cursor:progress;transform:none}
+#gate-submit:focus-visible,#gate-toggle:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.gate-note{margin-top:12px;font-size:12.5px;font-weight:600;opacity:.55}
+.gate-card.is-shaking{animation:gate-shake .4s ease}
+@keyframes gate-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:480px){
+ .gate-card{padding:26px 18px 20px;border-radius:22px;box-shadow:5px 5px 0 var(--navy)}
+}
+@media (prefers-reduced-motion:reduce){
+ html.gate-reveal #gate{animation:none;display:none!important}
+ .gate-card.is-shaking{animation:none}
+ #gate-submit{transition:none}
+}

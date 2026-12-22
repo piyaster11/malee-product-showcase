@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" class="gate-locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+var MALEE_GATE_HASH='c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db';
+var MALEE_GATE_KEY='mps-gate:'+MALEE_GATE_HASH;
+try{if(sessionStorage.getItem(MALEE_GATE_KEY)==='1'){document.documentElement.classList.remove('gate-locked');document.documentElement.classList.add('gate-open')}}catch(e){}
+</script>
+<title>The Creations — Mockup</title>
+<meta name="description" content="Official Malee Creations recipes from malee.co.th: Healthy Fresh & Revive Bar and Happy Vibes Bar.">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="gate.css">
+<style>
+@font-face{font-family:Lilita;src:url(assets/fonts/LilitaOne-Regular.ttf);font-display:swap}
+@font-face{font-family:Antonio;src:url(assets/fonts/Antonio-VariableFont_wght.ttf);font-weight:100 700;font-display:swap}
+@font-face{font-family:Outfit;src:url(assets/fonts/Outfit-VariableFont_wght.ttf);font-weight:100 900;font-display:swap}
+@font-face{font-family:Mali;src:url(assets/fonts/Mali-Bold.ttf);font-weight:700;font-display:swap}
+:root{--navy:#0E2148;--bg:#B8E986;--cream:#FAF8F2;--pop:#FF4F7B;--red:#E2231A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:Outfit,Mali,system-ui,sans-serif;color:var(--navy);background:var(--bg)}
+html[lang=th] body{font-family:Mali,Outfit,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px}
+.brand img{height:42px;width:auto;display:block}
+.lang{display:flex;border:3px solid var(--navy);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.4)}
+.lang button{padding:7px 13px;font-weight:800;font-size:14px}
+.lang button.on{background:var(--navy);color:#fff}
+.logo{font-family:Lilita;font-size:32px;color:var(--red);background:#fff;border:3px solid var(--navy);border-radius:16px;padding:0 14px 2px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--navy);line-height:1.25}
+</style>
+</head>
+<body class="page" data-page="creations" data-title-en="The Creations — Mockup" data-title-th="เดอะ ครีเอชั่นส์ — ม็อกอัป">
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+    <div class="gate-brand"><span class="logo">Malee</span></div>
+    <p class="gate-kicker">Private preview</p>
+    <h1 id="gate-title">Enter password</h1>
+    <p class="gate-sub">This showcase is locked.</p>
+    <input id="gate-user" type="text" name="username" autocomplete="username" value="malee-preview" tabindex="-1" aria-hidden="true" class="sr-only">
+    <label class="gate-label" for="gate-pass">Password</label>
+    <div class="gate-field">
+      <input id="gate-pass" type="password" name="password" autocomplete="current-password" enterkeyhint="go" spellcheck="false" autocapitalize="none" autocorrect="off" required>
+      <button type="button" id="gate-toggle" aria-label="Show password" aria-pressed="false">
+        <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.2 3.8M6.1 6.7C3.5 8.4 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.3 4.1-.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p id="gate-error" class="gate-error" role="alert"></p>
+    <button type="submit" id="gate-submit">Unlock</button>
+    <p class="gate-note">Unlocks this tab until you close it.</p>
+  </form>
+</div>
+<p id="gate-status" class="sr-only" role="status"></p>
+<div id="showcase">
+<div id="shopbar"></div>
+<div class="topbar">
+  <a class="brand" href="index.html"><img src="assets/site/logo.webp" alt="Malee"></a>
+  <div class="lang" role="group" aria-label="Language"><button id="lEN" class="on">EN</button><button id="lTH">TH</button></div>
+</div>
+<nav id="sitenav"></nav>
+<main class="wrap">
+  <img class="hero-banner" src="assets/site/creations-banner.webp" alt="The Creations">
+  <span class="kicker">The Creations</span>
+  <h1 data-en="Sip Your Way to Wellness!" data-th="จิบเพื่อสุขภาพในแบบของคุณ">Sip Your Way to Wellness!</h1>
+  <p class="lead" data-en="Discover the creations for your wellness solution" data-th="ค้นพบครีเอชั่นเพื่อทางเลือกด้านสุขภาพของคุณ">Discover the creations for your wellness solution</p>
+
+  <section class="section" id="revive">
+    <h2>Healthy Fresh &amp; Revive Bar</h2>
+    <article class="recipe"><img src="assets/creations/sweet-silk.webp" alt="Sweet Silk"><div class="b"><h3>Sweet Silk</h3><p data-en="Ingredients" data-th="ส่วนผสม">Ingredients</p><ul data-en="<li>Malee COCO 100% Coconut Water mixed with Namhom Coconut Water 120 ml</li><li>Malee Premium 100% Lychee mixed with Fruit Juice 40 ml</li><li>Elder flower syrup 15 ml</li><li>Lime juice 20 ml</li><li>Fresh lychee, mint and edible flowers (for garnish)</li>" data-th="<li>มาลี โคโค่ น้ำมะพร้าวผสมน้ำมะพร้าวน้ำหอม 100% 120 มล.</li><li>มาลี พรีเมี่ยม น้ำลิ้นจี่ผสมน้ำผลไม้รวม 100% 40 มล.</li><li>ไซรัปเอลเดอร์ฟลาวเวอร์ 15 มล.</li><li>น้ำมะนาว 20 มล.</li><li>ลิ้นจี่สด ใบมินต์ และดอกไม้ทานได้ (สำหรับตกแต่ง)</li>"><li>Malee COCO 100% Coconut Water mixed with Namhom Coconut Water 120 ml</li><li>Malee Premium 100% Lychee mixed with Fruit Juice 40 ml</li><li>Elder flower syrup 15 ml</li><li>Lime juice 20 ml</li><li>Fresh lychee, mint and edible flowers (for garnish)</li></ul><p data-en="How to Enjoy" data-th="วิธีทำ">How to Enjoy</p><p data-en="Shake the coconut water and lychee juice, add elderflower syrup and lime, then garnish with fresh lychee, mint and edible flowers." data-th="เทน้ำมะพร้าวน้ำหอมและน้ำลิ้นจี่ ลงในเชคเกอร์ แล้วเขย่าให้เข้ากัน เติมไซรัปเอลเดอร์ฟลาวเวอร์และน้ำมะนาว จากนั้นเขย่าอีกครั้งจนส่วนผสมเข้ากันดี เทใส่แก้ว แล้วตกแต่งด้วยลิ้นจี่สด ใบมินต์ และดอกไม้ทานได้ พร้อมเสิร์ฟ">Shake the coconut water and lychee juice, add elderflower syrup and lime, then garnish with fresh lychee, mint and edible flowers.</p></div></article>
+    <article class="recipe"><img src="assets/creations/coco-kissed.webp" alt="Coco Kissed"><div class="b"><h3>Coco Kissed</h3><ul data-en="<li>Malee Tropical 60% Coconut water 60 ml</li><li>Pandan juice 60 ml</li><li>Banana syrup 30 ml</li><li>Malee Premium 100% Apple Juice 20 ml</li><li>Lime juice 30 ml</li><li>Pandan, banana and edible flower (for garnish)</li>" data-th="<li>มาลี ทรอปิคอล น้ำมะพร้าว 60% 60 มล.</li><li>น้ำใบเตย 60 มล.</li><li>ไซรัปกล้วย 30 มล.</li><li>มาลี พรีเมี่ยม น้ำแอปเปิ้ล 100% 20 มล.</li><li>น้ำมะนาว 30 มล.</li><li>ใบเตย กล้วย และดอกไม้ทานได้ (สำหรับตกแต่ง)</li>"><li>Malee Tropical 60% Coconut water 60 ml</li><li>Pandan juice 60 ml</li><li>Banana syrup 30 ml</li><li>Malee Premium 100% Apple Juice 20 ml</li><li>Lime juice 30 ml</li><li>Pandan, banana and edible flower (for garnish)</li></ul><p data-en="Pour the coconut water, pandan juice and apple juice into a shaker and shake well. Add banana syrup and lime juice, then garnish with pandan, banana and edible flower." data-th="เทน้ำมะพร้าว น้ำใบเตย และน้ำแอปเปิ้ล ลงในเชคเกอร์ แล้วเขย่าให้เข้ากัน เติมไซรัปกล้วยและน้ำมะนาว จากนั้นเขย่าอีกครั้งจนส่วนผสมเข้ากันดี เทใส่แก้ว แล้วตกแต่งด้วยใบเตย กล้วย และดอกไม้ทานได้ พร้อมเสิร์ฟ">Pour the coconut water, pandan juice and apple juice into a shaker and shake well. Add banana syrup and lime juice, then garnish with pandan, banana and edible flower.</p></div></article>
+    <article class="recipe"><img src="assets/creations/lychee-mirage.webp" alt="Lychee Mirage"><div class="b"><h3>Lychee Mirage</h3><ul data-en="<li>Malee Tropical 20% Lychee Juice 90 ml</li><li>Malee Premium 100% Mixed Berry Juice 30 ml</li><li>Jasmine syrup 20 ml</li><li>Lime juice 30 ml</li><li>Ginger ale</li><li>Fresh strawberry &amp; mint (for garnish)</li>" data-th="<li>มาลี ทรอปิคอล น้ำลิ้นจี่ 20% 90 มล.</li><li>มาลี พรีเมี่ยม น้ำเบอร์รี่รวม 100% 30 มล.</li><li>ไซรัปมะลิ 20 มล.</li><li>น้ำมะนาว 30 มล.</li><li>จินเจอร์เอล</li><li>สตรอว์เบอร์รีสด และใบมินต์ (สำหรับตกแต่ง)</li>"><li>Malee Tropical 20% Lychee Juice 90 ml</li><li>Malee Premium 100% Mixed Berry Juice 30 ml</li><li>Jasmine syrup 20 ml</li><li>Lime juice 30 ml</li><li>Ginger ale</li><li>Fresh strawberry &amp; mint (for garnish)</li></ul><p data-en="Shake lychee juice and mixed berry juice, add jasmine syrup and lime, then garnish with strawberry, mint and ginger ale." data-th="เทน้ำลิ้นจี่และน้ำเบอร์รี่รวม ลงในเชคเกอร์ แล้วเขย่าให้เข้ากัน เติมไซรัปมะลิและน้ำมะนาว จากนั้นเขย่าอีกครั้งจนส่วนผสมเข้ากันดี เทใส่แก้ว แล้วตกแต่งด้วยสตรอเบอร์รีสด ใบมินต์ และ เครื่องดื่มอัดลมรสขิง พร้อมเสิร์ฟ">Shake lychee juice and mixed berry juice, add jasmine syrup and lime, then garnish with strawberry, mint and ginger ale.</p></div></article>
+    <article class="recipe"><img src="assets/creations/blush-and-glow.webp" alt="Blush and Glow"><div class="b"><h3>Blush and Glow</h3><ul data-en="<li>Malee Premium 100% Lychee mixed with Fruit Juice 90 ml</li><li>Malee Premium 100% Apple Juice 30 ml</li><li>Peach syrup</li><li>Lime juice 20 ml</li><li>Soda water</li><li>Malee Canned fruit Lychee in syrup and rosemary (for garnish)</li>" data-th="<li>มาลี พรีเมี่ยม น้ำลิ้นจี่ผสมน้ำผลไม้รวม 100% 90 มล.</li><li>มาลี พรีเมี่ยม น้ำแอปเปิ้ล 100% 30 มล.</li><li>ไซรัปพีช</li><li>น้ำมะนาว 20 มล.</li><li>โซดา</li><li>ลิ้นจี่กระป๋องในน้ำเชื่อมตรามาลี และโรสแมรี่ (สำหรับตกแต่ง)</li>"><li>Malee Premium 100% Lychee mixed with Fruit Juice 90 ml</li><li>Malee Premium 100% Apple Juice 30 ml</li><li>Peach syrup</li><li>Lime juice 20 ml</li><li>Soda water</li><li>Malee Canned fruit Lychee in syrup and rosemary (for garnish)</li></ul><p data-en="Shake lychee mixed with fruit juice and apple juice, add peach syrup and lime, then garnish with lychee, rosemary and soda water." data-th="เทมาลี พรีเมี่ยม น้ำลิ้นจี่ผสมน้ำผลไม้รวม 100% และน้ำแอปเปิ้ล 100% ลงในเชคเกอร์ แล้วเขย่าให้เข้ากัน เติมไซรัปพีชและน้ำมะนาว จากนั้นเขย่าอีกครั้งจนส่วนผสมเข้ากันดี เทใส่แก้ว ตกแต่งด้วยลิ้นจี่และโรสแมรี่ แล้วเติมโซดาด้านบน พร้อมเสิร์ฟ">Shake lychee mixed with fruit juice and apple juice, add peach syrup and lime, then garnish with lychee, rosemary and soda water.</p></div></article>
+    <article class="recipe"><img src="assets/creations/scarlet-blossom.webp" alt="Scarlet Blossom"><div class="b"><h3>Scarlet Blossom</h3><ul data-en="<li>Malee Premium 100% Strawberry mixed with Fruit Juice 90 ml</li><li>Malee Premium 100% Pomegranate mixed with Fruit Juice 30 ml</li><li>Rose syrup 20 ml</li><li>Lime juice 30 ml</li><li>Soda water (on top)</li><li>Edible flower, Malee canned lychee and fresh strawberry (for garnish)</li>" data-th="<li>มาลี พรีเมี่ยม น้ำสตรอเบอร์รี่ผสมน้ำผลไม้รวม 100% 90 มล.</li><li>มาลี พรีเมี่ยม น้ำทับทิมผสมน้ำผลไม้รวม 100% 30 มล.</li><li>ไซรัปกุหลาบ 20 มล.</li><li>น้ำมะนาว 30 มล.</li><li>โซดา (เติมด้านบน)</li><li>ดอกไม้ทานได้ และลิ้นจี่กระป๋องตรามาลี พร้อมสตรอว์เบอร์รีสด (สำหรับตกแต่ง)</li>"><li>Malee Premium 100% Strawberry mixed with Fruit Juice 90 ml</li><li>Malee Premium 100% Pomegranate mixed with Fruit Juice 30 ml</li><li>Rose syrup 20 ml</li><li>Lime juice 30 ml</li><li>Soda water (on top)</li><li>Edible flower, Malee canned lychee and fresh strawberry (for garnish)</li></ul><p data-en="Shake strawberry and pomegranate juices, add rose syrup and lime, then garnish with lychee, strawberry, edible flower and soda." data-th="เทน้ำสตรอเบอร์รี่ผสมน้ำผลไม้รวม และน้ำทับทิมผสมผลไม้ 100% ลงในเชคเกอร์ แล้วเขย่าให้เข้ากัน เติมไซรัปกุหลาบและน้ำมะนาว เทใส่แก้ว ตกแต่งด้วยลิ้นจี่ สตรอเบอร์รี และดอกไม้ทานได้ แล้วเติมโซดาด้านบน พร้อมเสิร์ฟ">Shake strawberry and pomegranate juices, add rose syrup and lime, then garnish with lychee, strawberry, edible flower and soda.</p></div></article>
+    <article class="recipe"><img src="assets/creations/coral-rush.jpg" alt="Coral Rush"><div class="b"><h3>Coral Rush</h3><p data-en="Bright, alert, and full of fun with tropical energy" data-th="สดใส ตื่นตัว มีความสนุกแบบ Tropical energy">Bright, alert, and full of fun with tropical energy</p><ul><li>Malee Tropical Strawberry 90 ml</li><li>Malee Green Apple 30 ml</li><li>Malee Pineapple 30 ml</li><li>Strawberry syrup 10 ml</li><li>Elderflower syrup 20 ml</li><li>Lime juice 20 ml</li><li>On top Red Bull 30 ml</li><li>Garnish: strawberry &amp; mint</li></ul><p>Pour the green smoothie, apple juice, lemon juice, and syrup into a shaker. Shake well to combine. Muddle the fresh ginger, add it into the shaker with ice, and shake again. Strain out the ginger pulp. Pour the drink into a glass, garnish with a slice of fresh lemon, and serve chilled.</p></div></article>
+  </section>
+
+  <section class="section" id="vibes">
+    <h2>Happy Vibes Bar</h2>
+    <article class="recipe"><img src="assets/creations/lychee-fluffy-cheese-pie.jpg" alt="Lychee Fluffy Cheese Pie"><div class="b"><h3 data-en="Lychee Fluffy Cheese Pie" data-th="สูตรและวิธีทำลิ้นจี่ชีสพาย">Lychee Fluffy Cheese Pie</h3><p>Lychee Fluffy Cheese Pie ขนาด 1 ปอนด์</p><ul><li>แครกเกอร์ 140 กรัม</li><li>เนยละลาย 50 กรัม</li><li>ครีมชีส 250 กรัม</li><li>น้ำเชื่อมลิ้นจี่กระป๋อง ตรามาลี 100 ml.</li><li>ลิ้นจี่กระป๋อง ตรามาลี 20 oz</li><li>เจลาตินผง 8 กรัมผสมน้ำ 40 กรัม</li><li>วิปปิ้งครีม 80 กรัม</li><li>น้ำมะนาว 2 ช้อนชา</li><li>น้ำตาลไอซิ่ง 40 กรัม</li><li>มาลี พรีเมียม น้ำทับทิมผสมน้ำผลไม้รวม 100% 50 ml.</li></ul><p>วิธีทำแบ่งเป็น 3 ส่วน: สูตรฐานรอง นำแครกเกอร์บดผสมเนยละลาย กรุพิมพ์ แช่ช่องแข็ง 20 นาที สูตรเนื้อครีมชีส ชั้นที่ 1 ละลายเจลาติน ตีครีมชีสกับน้ำเชื่อมลิ้นจี่ ตรามาลี เติมวิปปิ้งครีม น้ำมะนาว และเจลาติน ชั้นที่ 2 แบ่งครีมชีส 100 กรัม เทส่วนที่เหลือลงพิมพ์ แช่ให้เซ็ต ผสมครีมชีสที่แบ่งไว้กับมาลีน้ำทับทิม แล้วแต่งหน้าด้วยมาลีลิ้นจี่กระป๋อง</p></div></article>
+    <article class="recipe"><img src="assets/creations/rambutan-crunchy-cheese-pie.jpg" alt="Rambutan Crunchy Cheese Pie"><div class="b"><h3 data-en="Rambutan Crunchy Cheese Pie" data-th="วิธีทำชีสพายเงาะ">Rambutan Crunchy Cheese Pie</h3><p>Rambutan Crunchy Cheese Pie ขนาด 1 ปอนด์</p><ul><li>แครกเกอร์ 140 กรัม</li><li>เนยละลาย 50 กรัม</li><li>ครีมชีส 250 กรัม</li><li>น้ำเชื่อมเงาะสอดไส้สัปปะรดกระป๋อง ตรามาลี 100 ml.</li><li>เงาะสอดไส้สัปปะรดกระป๋อง ตรามาลี 20 oz</li><li>เจลาตินผง 8 กรัมผสมน้ำ 40 กรัม</li><li>วิปปิ้งครีม 80 กรัม</li><li>น้ำมะนาว 2 ช้อนชา</li><li>น้ำตาลไอซิ่ง 40 กรัม</li></ul><p>วิธีทำแบ่งเป็น 3 ส่วน ตามหน้าทางการของ malee.co.th และแต่งหน้าด้วยมาลีเงาะสอดไส้สัปปะรด</p></div></article>
+  </section>
+</main>
+<footer id="sitefoot"></footer>
+</div>
+<script src="site.js"></script>
+<script src="page.js"></script>
+<script src="gate.js"></script>
+</body>
+</html>
