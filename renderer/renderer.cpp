@@ -2,6 +2,7 @@
 // v2: + Fruit Juice families (citrus / ruby / grape / orchard / tropical) with tinted juice, fruit & slice SDFs.
 // v3: + Canned Fruit families (longan / lychee / rambutan / fruit cocktail / toddy palm / water chestnut / rambutan+pineapple):
 //     clear syrup splashes, cylindrical can proxy, longan/rambutan(hair)/pineapple-chunk/cocktail-cube/toddy-palm/water-chestnut SDFs.
+// v4: + Vegetable Juice (21 green / 22 red), Dairy milk splash (23 pasteurized bottle / 24 UHT carton), Plant-Based corn milk (25).
 // Renders transparent RGBA layers: back (z<0), front (z>0) and a backdrop drop-shadow layer.
 #include <cmath>
 #include <cstdio>
@@ -380,11 +381,40 @@ void buildCanned(int fam,int var){objs.clear(); rng.seed(17000+fam*157+var*29); 
  droplets(22,1,0.3,1.5);
 }
 
+// ---------------- vegetable / dairy / plant-based scenes ----------------
+void buildExtra(int fam,int var){objs.clear(); rng.seed(31000+fam*173+var*41); double s=var?-1:1; double bottom=PCY-PH; LIQ=M_JUICE;
+ Obj pk{PACK,M_PACK,V(0,PCY,0),V(PW*0.92,PH,PD),0.06,0,M3{},std::max(PW,PH)*1.5,2,0}; objs.push_back(pk);
+ V green=srgb(0.28,0.62,0.16), kale=srgb(0.18,0.48,0.14), red=srgb(0.78,0.08,0.12), tom=srgb(0.88,0.12,0.06), milk=srgb(0.98,0.97,0.94), cocoa=srgb(0.42,0.22,0.10), corn=srgb(1.0,0.82,0.18), husk=srgb(0.42,0.70,0.22);
+ switch(fam){
+  case 21: JUICE=srgb(0.42,0.72,0.18); JOPAC=0.80; break;
+  case 22: JUICE=srgb(0.78,0.10,0.16); JOPAC=0.82; break;
+  case 23: JUICE=milk; JOPAC=0.90; break;
+  case 24: JUICE=srgb(0.96,0.95,0.90); JOPAC=0.88; break;
+  default: JUICE=srgb(1.0,0.86,0.28); JOPAC=0.84; break; }
+ swoosh(V(-1.7*s,-1.2,-0.5),V(-0.2*s,1.9,-0.9),V(1.6*s,0.45,-0.6),0.07,0.17,70,0);
+ swoosh(V(1.7*s,-0.4,-0.4),V(0.3*s,-0.1,-1.0),V(-1.2*s,1.6,-0.7),0.04,0.10,50,0);
+ crown(bottom+0.05,PW*1.25,0.55,16,0,0.75);
+ auto leaves=[&](int n){for(int i=0;i<n;i++){double a=-0.2+0.5*i; addLeaf(V(0.55*s*(i%2?-1:1),bottom+0.9+0.45*i,-1.3-0.1*i),rnd(1.1,1.5),rnd(0.18,0.24),rnd(0.12,0.3),1.25+rnd(-0.25,0.25),rnd(-0.3,0.3)+(i%2?M_PI:0),0.9+a*(i%2?-1:1),0);} };
+ if(fam==21){ addFruit(4,V(-1.15*s,0.8,-1.1),0.62,V(1,0.9,1),srgb(0.78,0.12,0.10),0.15,0,0.2*s,0); addFruit(8,V(1.25*s,-0.85,-0.95),0.42,V(1,0.9,1),tom,0.25,0,-0.4*s,0); leaves(4); }
+ else if(fam==22){ addFruit(8,V(-1.15*s,0.8,-1.1),0.58,V(1,0.9,1),tom,0.2,0,0.3,0); addFruit(2,V(1.3*s,1.15,-1.3),0.34,V(1,1.15,1),red,M_PI*0.9,0,0.4*s,0); for(int i=0;i<12;i++){V c(rnd(-1.8,1.8),rnd(-1.6,1.7),rnd(-1.2,-0.3)); if(std::fabs(c.x)<PW*0.9&&std::fabs(c.y-PCY)<PH)continue; addFruit(9,c,rnd(0.05,0.08),V(1,1.25,1),srgb(0.85,0.05,0.15),rnd(0,3),rnd(0,3),rnd(0,3),0);} leaves(2); }
+ else if(fam==23||fam==24){ addBox(M_ICE,V(-1.3*s,-0.2,-0.6),V(0.17,0.17,0.17),0.04,0.5,0.7,0.2,0); addBox(M_MEAT,V(1.05*s,0.9,-0.5),V(0.22,0.06,0.14),0.03,0.7,0.4,0.9,0); if(fam==23) addFruit(4,V(1.25*s,-0.8,-0.9),0.28,V(1,0.9,1),cocoa,0.2,0,0.2,0); leaves(1); }
+ else { addFruit(4,V(-1.15*s,0.85,-1.1),0.55,V(0.55,1.35,0.55),corn,0.2,0,0.15,0); addFruit(4,V(1.25*s,-0.8,-0.95),0.42,V(0.55,1.35,0.55),corn,0.4,0.2,-0.3*s,0); leaves(3); addFruit(8,V(1.35*s,1.15,-1.4),0.22,V(1,0.9,1),husk,0.3,0,0.2,0); }
+ droplets(26,0,-1.2,-0.2);
+ crown(bottom+0.05,PW*1.25,0.55,16,1,0.55);
+ V fl=V(-(PW+0.75)*s,bottom+0.35,0.8), fr=V((PW+0.55)*s,bottom+0.1,1.0);
+ if(fam==21){ addSlice(1,fl,0.36,0.06,srgb(0.78,0.12,0.10),1.0,0.3,0.5*s,1); addFruit(8,fr,0.26,V(1,0.9,1),tom,0.2,0,0.3,1); }
+ else if(fam==22){ addFruit(8,fl,0.28,V(1,0.9,1),tom,0.2,0,-0.3*s,1); addFruit(2,fr,0.26,V(1,1.15,1),red,M_PI*0.85,0,0.3,1); }
+ else if(fam==23||fam==24){ addBox(M_ICE,fl,V(0.16,0.16,0.16),0.04,0.6,0.5,0.35,1); addBox(M_MEAT,fr,V(0.18,0.045,0.11),0.03,-0.6,0.3,-0.4,1); }
+ else { addFruit(4,fl,0.30,V(0.55,1.3,0.55),corn,0.3,0.2,0.1,1); addFruit(4,fr,0.24,V(0.55,1.3,0.55),corn,-0.2,0.5,0.2,1); }
+ swoosh(V(-1.9*s,bottom-0.1,0.5),V(0,bottom-0.25,1.2),V(1.8*s,bottom+0.25,0.6),0.05,0.09,60,1);
+ droplets(22,1,0.3,1.5);
+}
+
 int main(int argc,char**argv){
- if(argc<8){fprintf(stderr,"usage: renderer sku|variant mode(back|front|shadow) out.rgba W packAspect packHeightWorld packCenterY [family: 1-5 fruit juice | 11-17 canned fruit]\n");return 1;}
+ if(argc<8){fprintf(stderr,"usage: renderer sku|variant mode(back|front|shadow) out.rgba W packAspect packHeightWorld packCenterY [family: 1-5 fruit juice | 11-17 canned fruit | 21-25 veg/dairy/plant]\n");return 1;}
  int sku=atoi(argv[1]); std::string mode=argv[2]; std::string out=argv[3]; W=H=atoi(argv[4]);
  double aspect=atof(argv[5]); double phw=atof(argv[6]); PCY=atof(argv[7]); PH=phw/2; PW=PH*aspect; PD=PW*0.8;
- int fam=argc>8?atoi(argv[8]):0; if(fam>10) buildCanned(fam-10,sku); else if(fam>0) buildFruit(fam,sku); else buildScene(sku);
+ int fam=argc>8?atoi(argv[8]):0; if(fam>=21) buildExtra(fam,sku); else if(fam>10) buildCanned(fam-10,sku); else if(fam>0) buildFruit(fam,sku); else buildScene(sku);
  int mask = mode=="back"?1:(mode=="front"?2:3);
  std::vector<float> img(W*H*4,0.f);
  std::atomic<int> row(0); int nt=std::max(1u,std::thread::hardware_concurrency());

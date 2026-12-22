@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" class="gate-locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+var MALEE_GATE_HASH='c58441709b561e21ed2c5d449e2fcc2801c2060bf47f673173490abdc9b698db';
+var MALEE_GATE_KEY='mps-gate:'+MALEE_GATE_HASH;
+try{if(sessionStorage.getItem(MALEE_GATE_KEY)==='1'){document.documentElement.classList.remove('gate-locked');document.documentElement.classList.add('gate-open')}}catch(e){}
+</script>
+<title>International Business — Mockup</title>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="gate.css">
+<style>
+@font-face{font-family:Lilita;src:url(assets/fonts/LilitaOne-Regular.ttf);font-display:swap}
+@font-face{font-family:Antonio;src:url(assets/fonts/Antonio-VariableFont_wght.ttf);font-weight:100 700;font-display:swap}
+@font-face{font-family:Outfit;src:url(assets/fonts/Outfit-VariableFont_wght.ttf);font-weight:100 900;font-display:swap}
+@font-face{font-family:Mali;src:url(assets/fonts/Mali-Bold.ttf);font-weight:700;font-display:swap}
+:root{--navy:#0E2148;--bg:#F6D77A;--red:#E2231A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Outfit,Mali,system-ui,sans-serif;color:var(--navy);background:var(--bg)}
+html[lang=th] body{font-family:Mali,Outfit,sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+.brand img{height:42px}
+.lang{display:flex;border:3px solid var(--navy);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.4)}
+.lang button{padding:7px 13px;font-weight:800}
+.lang button.on{background:var(--navy);color:#fff}
+.logo{font-family:Lilita;font-size:32px;color:var(--red);background:#fff;border:3px solid var(--navy);border-radius:16px;padding:0 14px 2px;display:inline-block}
+</style>
+</head>
+<body class="page" data-page="international" data-title-en="International Business — Mockup" data-title-th="ธุรกิจระหว่างประเทศ — ม็อกอัป">
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <form id="gate-form" class="gate-card" method="post" action="javascript:void(0)" autocomplete="on" onsubmit="event.preventDefault()">
+    <div class="gate-brand"><span class="logo">Malee</span></div>
+    <p class="gate-kicker">Private preview</p>
+    <h1 id="gate-title">Enter password</h1>
+    <p class="gate-sub">This showcase is locked.</p>
+    <input id="gate-user" type="text" name="username" autocomplete="username" value="malee-preview" tabindex="-1" aria-hidden="true" class="sr-only">
+    <label class="gate-label" for="gate-pass">Password</label>
+    <div class="gate-field"><input id="gate-pass" type="password" name="password" autocomplete="current-password" required>
+      <button type="button" id="gate-toggle" aria-label="Show password" aria-pressed="false"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+    <p id="gate-error" class="gate-error" role="alert"></p>
+    <button type="submit" id="gate-submit">Unlock</button>
+    <p class="gate-note">Unlocks this tab until you close it.</p>
+  </form>
+</div>
+<p id="gate-status" class="sr-only" role="status"></p>
+<div id="showcase">
+<div id="shopbar"></div>
+<div class="topbar"><a class="brand" href="index.html"><img src="assets/site/logo.webp" alt="Malee"></a><div class="lang"><button id="lEN" class="on">EN</button><button id="lTH">TH</button></div></div>
+<nav id="sitenav"></nav>
+<main class="wrap">
+  <img class="hero-banner" src="assets/site/inter-banner.webp" alt="International Business">
+  <span class="kicker">International</span>
+  <h1 data-en="International" data-th="ธุรกิจระหว่างประเทศ">International</h1>
+  <p class="lead">Discover the hidden wonders of nature. crafted for your well-being</p>
+  <section class="section">
+    <h2>Distribution &amp; Partner</h2>
+    <p class="lead">MALEE is ready and determined to perform its duty in taking care of health and well-being for our consoumer worldwide, because we believe that being healthy is a foundation in living the best and happiest lives.</p>
+    <p class="lead">We are currently manufacturing and distribuing canned fruits and UHT and pasteurized fruit juices under "Malee" brand together with UHT and pasteurized milk under "Farm Chokchai" brand, as well as other beverage products under Malee Brand for International markets.</p>
+    <img class="hero-banner" src="assets/site/inter-content.webp" alt="" style="margin-top:16px;max-width:520px">
+  </section>
+  <section class="section">
+    <h2 data-en="Our Products" data-th="ผลิตภัณฑ์ของเรา">Our Products</h2>
+    <p class="lead">Crafted with care, inspired by nature</p>
+    <div class="cards">
+      <a class="pcard" href="products.html?category=fruit-juice"><img src="assets/site/home-fj.webp" alt="Fruit Juice"><div class="b"><h3>Fruit Juice</h3></div></a>
+      <a class="pcard" href="products.html?category=coconut-water"><img src="assets/site/home-coco.webp" alt="Coconut Water"><div class="b"><h3>Coconut Water</h3></div></a>
+      <a class="pcard" href="products.html?category=vegetable-juice"><img src="assets/site/home-vj.webp" alt="Vegetable Juice"><div class="b"><h3>Vegetable Juice</h3></div></a>
+      <a class="pcard" href="products.html?category=canned-fruit"><img src="assets/site/home-cf.webp" alt="Canned Fruit"><div class="b"><h3>Canned Fruit</h3></div></a>
+      <a class="pcard" href="products.html?category=dairy"><img src="assets/site/home-dy.webp" alt="Dairy"><div class="b"><h3>Dairy</h3></div></a>
+      <a class="pcard" href="products.html?category=plant-based"><img src="assets/site/home-pb.webp" alt="Plant-Based"><div class="b"><h3>Plant-Based</h3></div></a>
+    </div>
+  </section>
+  <section class="section">
+    <h2 data-en="Please call or email us." data-th="กรุณาโทรหรืออีเมลถึงเรา">Please call or email us.</h2>
+    <p class="lead">Phone : +66(2) 080 7899<br>Email : <a href="mailto:exportsales@malee.co.th">exportsales@malee.co.th</a></p>
+  </section>
+</main>
+<footer id="sitefoot"></footer>
+</div>
+<script src="site.js"></script>
+<script src="page.js"></script>
+<script src="gate.js"></script>
+</body>
+</html>
